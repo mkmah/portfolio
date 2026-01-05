@@ -3,7 +3,7 @@ import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-s
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers'
 
 export default defineEcConfig({
-  defaultLocale: 'zh-CN',
+  defaultLocale: 'en',
   defaultProps: {
     wrap: false,
     collapseStyle: 'collapsible-auto',
@@ -13,9 +13,9 @@ export default defineEcConfig({
   minSyntaxHighlightingColorContrast: 0,
 
   styleOverrides: {
-    uiFontFamily: 'GeistMono, Input Mono, Fira Code, ShangguSansSCVF, monospace',
+    uiFontFamily: 'GeistMono, Input Mono, Fira Code, monospace',
     uiFontSize: '1em',
-    codeFontFamily: 'GeistMono, Input Mono, Fira Code, ShangguSansSCVF, monospace',
+    codeFontFamily: 'GeistMono, Input Mono, Fira Code, monospace',
     codeFontSize: '14px',
     codeLineHeight: '1.4',
     borderRadius: '0',

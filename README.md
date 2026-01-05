@@ -1,8 +1,5 @@
 
-<div align="center">
-<img src="./src/assets/readme/logo.png" width="400" alt="Litos Logo" />
-
-# Litos
+# Portfolio
 
 ![License](https://img.shields.io/github/license/Dnzzk2/Litos?color=blue&style=flat-square)
 ![Astro](https://img.shields.io/badge/Astro-v5.0-orange?style=flat-square&logo=astro)
@@ -10,20 +7,16 @@
 ![Tailwind](https://img.shields.io/badge/TailwindCSS-v4.0-38b2ac?style=flat-square&logo=tailwindcss)
 ![TypeScript](https://img.shields.io/badge/TypeScript-v5.0-blue?style=flat-square&logo=typescript)
 
-**A modern, elegant, and performance-focused blogging theme built for developers.**
-
-[Demo](https://litos.vercel.app/) · [Report Bug](https://github.com/mkmah/Litos/issues) · [Request Feature](https://github.com/mkmah/Litos/issues)
+**My personal portfolio and blog, built with performance and design in mind.**
 
 </div>
 
 
 ## Introduction
 
-Litos is a comprehensive blogging theme crafted with **Astro**, **React**, and **TailwindCSS**. It is designed to provide developers with a clean, professional, and highly customizable platform to showcase their work, thoughts, and photography.
+Welcome to my personal portfolio website. This platform is designed to showcase my professional experience, projects, and technical thoughts.
 
-Unlike traditional themes, Litos emphasizes visual aesthetics without compromising on performance. It features fluid animations, a polished design system, and a robust set of built-in components to help you build your personal brand effectively.
-
-![Cover image](./src/assets/readme/readme.webp)
+It is expertly crafted using **Astro**, **React**, and **TailwindCSS**, leveraging the **Litos** theme to deliver a high-performance, visually stunning, and responsive user experience. The design emphasizes clean aesthetics and fluid animations to effectively present my personal brand.
 
 ## Key Features
 
@@ -35,6 +28,7 @@ Unlike traditional themes, Litos emphasizes visual aesthetics without compromisi
   - **Photos**: A beautiful masonry layout for your photography collections.
 - **Developer Centric**:
   - **Skills Showcase**: Visually represented technical stack configuration.
+  - **Experience Timeline**: Professional career journey with detailed role descriptions and timeline.
   - **Code Highlighting**: Integrated Expressive Code for beautiful syntax highlighting.
   - **Mathematical Scripts**: Katex support for rendering math equations.
 - **Integrated Features**:
@@ -42,71 +36,6 @@ Unlike traditional themes, Litos emphasizes visual aesthetics without compromisi
   - **SEO**: Built-in support for sitemaps, robots.txt, and meta tags.
   - **Analytics**: Configurable support for Vercount and Umami analytics.
   - **Dark Mode**: Native support for light and dark themes.
-
-## Getting Started
-
-Follow these simple steps to set up your Litos project locally.
-
-### Prerequisites
-
-Ensure you have the following installed on your machine:
-- **bun**
-
-### Installation
-
-1.  **Clone the repository**
-
-    ```bash
-    git clone https://github.com/mkmah/Litos.git
-    cd Litos
-    ```
-
-2.  **Install dependencies**
-
-    ```bash
-    bun install
-    ```
-
-3.  **Start the development server**
-
-    ```bash
-    bun dev
-    ```
-
-    Your site should now be running at `http://localhost:4321`.
-
-## Configuration
-
-Litos is designed to be easily configurable. The primary configuration file is located at `src/config.ts`.
-
-### Site Settings
-Modify the `SITE` constant to update basic site information:
-```typescript
-export const SITE: Site = {
-  title: 'Litos',
-  description: 'Your site description here.',
-  website: 'https://your-domain.com',
-  author: 'Your Name',
-  // ...other settings
-}
-```
-
-### Feature Toggles
-You can enable or disable specific features like the Skills Showcase or GitHub integration directly in the config file:
-```typescript
-export const SKILLSSHOWCASE_CONFIG = {
-  SKILLS_ENABLED: true,
-  // ...
-}
-
-export const GITHUB_CONFIG = {
-  ENABLED: true,
-  // ...
-}
-```
-
-### Navigation
-Links for the Header and Footer can be managed via `HEADER_LINKS` and `FOOTER_LINKS`.
 
 ## Scripts
 
