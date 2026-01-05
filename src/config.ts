@@ -10,17 +10,18 @@ import type {
   SkillsShowcaseConfig,
   SocialLink,
   TagsConfig,
+  ExperienceConfig,
 } from '~/types'
 
 //--- Readme Page Config ---
 export const SITE: Site = {
-  title: 'Litos',
+  title: 'Manoj Kumar Maharana',
   description:
-    'Litos is a modern blogging theme built on Astro.js, designed for developers. It supports multiple post layouts, photo displays, project displays, and more, providing an elegant user experience and powerful customization capabilities.',
+    'Senior Full-Stack Engineer with 7+ years building enterprise-grade distributed systems for Industry 4.0 clients. Expert in architecting high-performance microservices using Golang, Python, and ReactJS.',
   website: 'https://litos.vercel.app/',
   lang: 'en',
   base: '/',
-  author: 'Dnzzk2',
+  author: 'Manoj Kumar Maharana',
   ogImage: '/og-image.webp',
   transition: false,
 }
@@ -34,10 +35,10 @@ export const HEADER_LINKS: Link[] = [
     name: 'Projects',
     url: '/projects',
   },
-  {
-    name: 'Photos',
-    url: '/photos',
-  },
+  // {
+  //   name: 'Photos',
+  //   url: '/photos',
+  // },
 ]
 
 export const FOOTER_LINKS: Link[] = [
@@ -57,29 +58,34 @@ export const FOOTER_LINKS: Link[] = [
     name: 'Tags',
     url: '/tags',
   },
-  {
-    name: 'Photos',
-    url: '/photos',
-  },
+  // {
+  //   name: 'Photos',
+  //   url: '/photos',
+  // },
 ]
 
 // get icon https://icon-sets.iconify.design/
 export const SOCIAL_LINKS: SocialLink[] = [
   {
     name: 'github',
-    url: 'https://github.com/yourname',
+    url: 'https://github.com/mkmah',
     icon: 'icon-[ri--github-fill]',
-    count: 19,
+    count: 8,
+  },
+  {
+    name: 'linkedin',
+    url: 'https://linkedin.com/in/mkmah',
+    icon: 'icon-[ri--linkedin-fill]',
   },
   {
     name: 'twitter',
-    url: 'https://x.com/yourname',
+    url: 'https://twitter.com/mkmahx',
     icon: 'icon-[ri--twitter-x-fill]',
   },
   {
-    name: 'bilibili',
-    url: 'https://space.bilibili.com/yourSpaceId',
-    icon: 'icon-[ri--bilibili-fill]',
+    name: 'email',
+    url: 'mailto:mah.manojk@gmail.com',
+    icon: 'icon-[ri--mail-fill]',
   },
 ]
 
@@ -100,19 +106,19 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
       direction: 'left',
       skills: [
         {
+          name: 'Golang',
+          icon: 'icon-[mdi--language-go]',
+          url: 'https://golang.org/',
+        },
+        {
+          name: 'Python',
+          icon: 'icon-[mdi--language-python]',
+          url: 'https://www.python.org/',
+        },
+        {
           name: 'JavaScript',
           icon: 'icon-[mdi--language-javascript]',
           url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript',
-        },
-        {
-          name: 'CSS',
-          icon: 'icon-[mdi--language-css3]',
-          url: 'https://developer.mozilla.org/en-US/docs/Web/CSS',
-        },
-        {
-          name: 'HTML',
-          icon: 'icon-[mdi--language-html5]',
-          url: 'https://developer.mozilla.org/en-US/docs/Web/HTML',
         },
         {
           name: 'TypeScript',
@@ -137,7 +143,22 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
         {
           name: 'React',
           icon: 'icon-[mdi--react]',
-          url: 'https://react.dev/',
+          url: 'https://reactjs.org/',
+        },
+        {
+          name: 'Tanstack Start',
+          icon: 'icon-[simple-icons--tanstack]',
+          url: 'https://tanstack.com/start',
+        },
+        {
+          name: 'Tanstack Router',
+          icon: 'icon-[simple-icons--tanstack]',
+          url: 'https://tanstack.com/router',
+        },
+        {
+          name: 'React Router',
+          icon: 'icon-[simple-icons--reactrouter]',
+          url: 'https://reactrouter.com/',
         },
         {
           name: 'Next.js',
@@ -149,16 +170,61 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
           icon: 'icon-[mdi--tailwind]',
           url: 'https://tailwindcss.com/',
         },
-        {
-          name: 'Iconify',
-          icon: 'icon-[line-md--iconify2-static]',
-          url: 'https://iconify.design/',
-        },
       ],
     },
     {
       direction: 'left',
       skills: [
+        {
+          name: 'gRPC',
+          icon: 'icon-[devicon--grpc]',
+          url: 'https://grpc.io/',
+        },
+        {
+          name: 'REST API',
+          icon: 'icon-[mdi--api]',
+          url: 'https://restfulapi.net/',
+        },
+        {
+          name: 'GraphQL',
+          icon: 'icon-[mdi--graphql]',
+          url: 'https://graphql.org/',
+        },
+        {
+          name: 'FastAPI',
+          icon: 'icon-[simple-icons--fastapi]',
+          url: 'https://fastapi.tiangolo.com/',
+        },
+        {
+          name: 'Django',
+          icon: 'icon-[simple-icons--django]',
+          url: 'https://www.djangoproject.com/',
+        },
+      ],
+    },
+    {
+      direction: 'right',
+      skills: [
+        {
+          name: 'Docker',
+          icon: 'icon-[mdi--docker]',
+          url: 'https://www.docker.com/',
+        },
+        {
+          name: 'Kubernetes',
+          icon: 'icon-[mdi--kubernetes]',
+          url: 'https://kubernetes.io/',
+        },
+        {
+          name: 'Github Actions',
+          icon: 'icon-[simple-icons--githubactions]',
+          url: 'https://github.com/features/actions',
+        },
+        {
+          name: 'Jenkins',
+          icon: 'icon-[devicon--jenkins]',
+          url: 'https://www.jenkins.io/',
+        },
         {
           name: 'Ubuntu',
           icon: 'icon-[mdi--ubuntu]',
@@ -170,15 +236,74 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
           url: 'https://git-scm.com/',
         },
         {
-          name: 'MongoDB',
-          icon: 'icon-[lineicons--mongodb]',
-          url: 'https://www.mongodb.com/',
+          name: 'PostgreSQL',
+          icon: 'icon-[simple-icons--postgresql]',
+          url: 'https://www.postgresql.org/',
+        },
+        {
+          name: 'Redis',
+          icon: 'icon-[simple-icons--redis]',
+          url: 'https://redis.io/',
         },
         {
           name: 'Vercel',
           icon: 'icon-[lineicons--vercel]',
           url: 'https://vercel.com/',
         },
+      ],
+    },
+  ],
+}
+
+export const EXPERIENCE_CONFIG: ExperienceConfig = {
+  title: 'Career',
+  subtitle: 'Overall I have 7+ years of experience in software development.',
+  items: [
+    {
+      company: 'Quartic.ai',
+      location: 'Bengaluru, Karnataka, India',
+      role: 'Software Development Engineer III',
+      startDate: 'April 2024',
+      endDate: 'Present',
+      description: [
+        'Lead cross-functional team of 8 engineers establishing technical roadmaps for cloud-native platform serving 50+ Industry 4.0 enterprise clients',
+        'Optimized Kubernetes infrastructure processing 10M+ requests daily, achieving 30% cost reduction ($120K+ annually) through resource optimization and auto-scaling strategies',
+        'Mentor engineers on system design and code reviews, reducing onboarding time by 40%',
+      ],
+    },
+    {
+      company: 'Quartic.ai',
+      location: 'Bengaluru, Karnataka, India',
+      role: 'Software Development Engineer II',
+      startDate: 'April 2022',
+      endDate: 'March 2024',
+      description: [
+        'Built 15+ production microservices using Golang and Python for industrial IoT platform processing real-time data from 1000+ sensors with sub-100ms latency',
+        'Engineered RESTful and GraphQL APIs reducing response times by 60%, supporting 20+ internal applications',
+        'Led Jenkins to GitHub Actions migration, cutting CI/CD costs by 50% and build times from 20 to 10 minutes',
+      ],
+    },
+    {
+      company: 'Quartic.ai',
+      location: 'Bengaluru, Karnataka, India',
+      role: 'Software Development Engineer I',
+      startDate: 'September 2019',
+      endDate: 'March 2022',
+      description: [
+        'Developed full-stack features using ReactJS, Redux, Python, and Golang, reducing page load times by 45% through code splitting and backend optimization',
+        'Containerized 10+ legacy applications using Docker and Kubernetes, enabling consistent deployments across environments',
+        'Implemented testing frameworks with Jest, Pytest, and Golang achieving 85% code coverage and 60% reduction in production bugs',
+      ],
+    },
+    {
+      company: 'Quartic.ai',
+      location: 'Bengaluru, Karnataka, India',
+      role: 'Frontend Developer',
+      startDate: 'July 2018',
+      endDate: 'August 2019',
+      description: [
+        'Built responsive web applications using ReactJS and Redux serving 5000+ daily active users with 99.5% uptime',
+        'Improved First Contentful Paint by 40% through performance optimization techniques increasing user engagement by 25%',
       ],
     },
   ],
@@ -194,16 +319,16 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
 
 export const GITHUB_CONFIG: GithubConfig = {
   ENABLED: true,
-  GITHUB_USERNAME: 'Dnzzk2',
+  GITHUB_USERNAME: 'mkmah',
   TOOLTIP_ENABLED: true,
 }
 
 //--- Posts Page Config ---
 export const POSTS_CONFIG: PostConfig = {
   title: 'Posts',
-  description: 'Posts by Dnzzk2',
-  introduce: 'Here, I will share the usage instructions for this theme to help you quickly use it.',
-  author: 'Dnzzk2',
+  description: 'Posts by Manoj Kumar Maharana',
+  introduce: 'Tech articles and tutorials.',
+  author: 'Manoj Kumar Maharana',
   homePageConfig: {
     size: 5,
     type: 'compact',
@@ -238,8 +363,8 @@ export const COMMENT_CONFIG: CommentConfig = {
     clientID: import.meta.env.PUBLIC_GITHUB_CLIENT_ID,
     clientSecret: import.meta.env.PUBLIC_GITHUB_CLIENT_SECRET,
     repo: 'gitalk-comment',
-    owner: 'Dnzzk2',
-    admin: ['Dnzzk2'],
+    owner: 'mkmah',
+    admin: ['mkmah'],
     language: 'en-US',
     perPage: 5,
     pagerDirection: 'last',

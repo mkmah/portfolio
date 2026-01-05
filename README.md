@@ -12,7 +12,7 @@
 
 **A modern, elegant, and performance-focused blogging theme built for developers.**
 
-[Demo](https://litos.vercel.app/) · [Report Bug](https://github.com/Dnzzk2/Litos/issues) · [Request Feature](https://github.com/Dnzzk2/Litos/issues)
+[Demo](https://litos.vercel.app/) · [Report Bug](https://github.com/mkmah/Litos/issues) · [Request Feature](https://github.com/mkmah/Litos/issues)
 
 </div>
 
@@ -50,28 +50,27 @@ Follow these simple steps to set up your Litos project locally.
 ### Prerequisites
 
 Ensure you have the following installed on your machine:
-- **Node.js** (v18 or higher)
-- **pnpm** (recommended package manager)
+- **bun**
 
 ### Installation
 
 1.  **Clone the repository**
 
     ```bash
-    git clone https://github.com/Dnzzk2/Litos.git
+    git clone https://github.com/mkmah/Litos.git
     cd Litos
     ```
 
 2.  **Install dependencies**
 
     ```bash
-    pnpm install
+    bun install
     ```
 
 3.  **Start the development server**
 
     ```bash
-    pnpm dev
+    bun dev
     ```
 
     Your site should now be running at `http://localhost:4321`.
@@ -113,28 +112,18 @@ Links for the Header and Footer can be managed via `HEADER_LINKS` and `FOOTER_LI
 
 | Script | Description |
 | :--- | :--- |
-| `pnpm dev` | Starts the local development server. |
-| `pnpm build` | Builds the site for production. |
-| `pnpm preview` | Previews the built production site locally. |
-| `pnpm format` | Formats code using Prettier. |
-| `pnpm check` | Runs Astro check for diagnostics. |
+| `bun dev` | Starts the local development server. |
+| `bun build` | Builds the site for production. |
+| `bun preview` | Previews the built production site locally. |
+| `bun format` | Formats code using Prettier. |
+| `bun check` | Runs Astro check for diagnostics. |
 
 ## License
 
 Distributed under the MIT License. See [MIT LICENSE](LICENSE) for more information.
 
-## Star History
-
-<a href="https://www.star-history.com/#Dnzzk2/Litos&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Dnzzk2/Litos&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Dnzzk2/Litos&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Dnzzk2/Litos&type=date&legend=top-left" />
- </picture>
-</a>
-
 ---
 
 <p align="center">
-made with 💗 by <a href="https://github.com/Dnzzk2">Dnzzk2</a> !
+made with 💗 by <a href="https://github.com/mkmah">Manoj</a> !
 </p>

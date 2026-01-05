@@ -128,6 +128,29 @@ export interface SkillsShowcaseConfig {
   SKILLS_DATA: SkillData[]
 }
 
+export interface ExperienceItem {
+  company: string
+  location: string
+  role: string
+  startDate: string
+  endDate: string
+  description: string[]
+}
+
+export interface ExperienceConfig {
+  title: string
+  subtitle: string
+  items: ExperienceItem[]
+}
+
+export interface EducationItem {
+  school: string
+  location: string
+  degree: string
+  startDate: string
+  endDate: string
+}
+
 /**
  * GitHub配置类型 / GitHub configuration type
  * @property {boolean} ENABLED - 是否启用GitHub功能 / Whether to enable GitHub features

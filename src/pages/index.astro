@@ -1,5 +1,5 @@
 ---
-import { SITE, SKILLSSHOWCASE_CONFIG, SOCIAL_LINKS } from '~/config.ts'
+import { SITE, SKILLSSHOWCASE_CONFIG, SOCIAL_LINKS, EXPERIENCE_CONFIG } from '~/config.ts'
 import { GITHUB_CONFIG, POSTS_CONFIG } from '~/config.ts'
 import Layout from '~/layouts/Layout.astro'
 import SectionDivider from '~/components/base/SectionDivider.astro'
@@ -7,6 +7,7 @@ import GithubContributions from '~/components/base/GithubContributions.tsx'
 import SocialLink from '~/components/base/SocialLink.astro'
 import List from '~/components/posts/card/List.astro'
 import SkillsShowcase from '~/components/base/SkillsShowcase.astro'
+import Experience from '~/components/base/Experience.astro'
 import { getNumPosts, getPinnedPosts } from '~/lib/data'
 
 const { ENABLED, GITHUB_USERNAME, TOOLTIP_ENABLED } = GITHUB_CONFIG
@@ -28,24 +29,13 @@ if (hasPinnedPosts) {
     <div class="fade-up">
       <div class="py-8 pb-10 px-6 sm:px-8">
         <h1 class="flex flex-col gap-2">
-          <span class="text-4xl sm:text-5xl tracking-tight"> Litos </span>
-          <span class="text-muted-foreground font-light text-xl sm:text-2xl block tracking-wide text-balance">
-            A Simple & Modern Blog Theme for Astro
-          </span>
+          <span class="text-4xl sm:text-5xl tracking-tight"> {SITE.title} </span>
+          <span class="text-muted-foreground font-light text-xl sm:text-2xl block tracking-wide text-balance"> Software Engineer </span>
         </h1>
         <div class="pro text-muted-foreground text-pretty">
           <p>
-            Litos is a simple and modern Astro blog theme, focusing on content display and reading experience. What's more, it's not just a
-            blog, but also a place to showcase your personal skills, projects, and daily life.
-          </p>
-          <p>
-            Tailwind CSS is used to achieve an elegant responsive design, and React components are integrated to provide a smooth
-            interactive experience. It supports light and dark theme switching, is responsive, has a clean style, and offers a variety of
-            configurable article display layouts.
-          </p>
-          <p>
-            This theme is inspired by <a href="https://github.com/needim" target="_blank" rel="nofollow noreferrer"> @needim</a> and redesigned
-            by <a href="https://github.com/Dnzzk2" target="_blank" rel="nofollow noreferrer"> @Dnzzk2</a> based on Astro.
+            Software Engineer with 7+ years building enterprise-grade distributed systems for Industry 4.0 clients. Expert in architecting
+            high-performance microservices using Golang, Python, and ReactJS.
           </p>
         </div>
         <div class="mt-6 flex gap-6">
@@ -86,7 +76,21 @@ if (hasPinnedPosts) {
           </>
         )
       }
-      <SectionDivider />
+      {
+        EXPERIENCE_CONFIG.items.length > 0 && (
+          <>
+            <SectionDivider />
+            <div class="py-8 pb-0">
+              <div class="px-6 sm:px-8">
+                <h2 class="text-2xl sm:text-3xl tracking-tight">{EXPERIENCE_CONFIG.title}</h2>
+                <p class="text-muted-foreground mb-6 mt-1">{EXPERIENCE_CONFIG.subtitle}</p>
+              </div>
+              <Experience experienceData={EXPERIENCE_CONFIG.items} />
+            </div>
+          </>
+        )
+      }
+      <!-- <SectionDivider />
       <div class="py-8 pb-10 px-6 sm:px-8">
         <h2 class="text-2xl sm:text-3xl tracking-tight">Posts</h2>
         <p class="text-muted-foreground mb-6 mt-1">
@@ -94,7 +98,7 @@ if (hasPinnedPosts) {
           {showPosts.length} posts, worth a look.
         </p>
         <List posts={showPosts} {type} coverLayout={POSTS_CONFIG.homePageConfig?.coverLayout} />
-      </div>
+      </div> -->
     </div>
   </div>
 </Layout>
