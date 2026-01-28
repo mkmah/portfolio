@@ -17,8 +17,8 @@ import type {
 export const SITE: Site = {
   title: 'Manoj Kumar Maharana',
   description:
-    'Senior Full-Stack Engineer with 7+ years building enterprise-grade distributed systems for Industry 4.0 clients. Expert in architecting high-performance microservices using Golang, Python, and ReactJS.',
-  website: 'https://litos.vercel.app/',
+    'Senior Full-Stack Engineer with 7+ years building enterprise-grade distributed systems and AI-powered solutions for Industry 4.0 clients. Expert in architecting microservices using Golang, Python, and ReactJS, with expertise in LLM integration, agentic AI systems, and RAG pipelines.',
+  website: 'https://mkmah.vercel.app/',
   lang: 'en',
   base: '/',
   author: 'Manoj Kumar Maharana',
@@ -131,19 +131,49 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
       direction: 'right',
       skills: [
         {
-          name: 'Astro',
-          icon: 'icon-[lineicons--astro]',
-          url: 'https://astro.build/',
+          name: 'LangChain',
+          icon: 'icon-[simple-icons--langchain]',
+          url: 'https://langchain.com/',
         },
         {
-          name: 'Node.js',
-          icon: 'icon-[mdi--nodejs]',
-          url: 'https://nodejs.org/',
+          name: 'LangGraph',
+          icon: 'icon-[simple-icons--langchain]',
+          url: 'https://langchain-ai.github.io/langgraph/',
         },
+        {
+          name: 'OpenAI',
+          icon: 'icon-[simple-icons--openai]',
+          url: 'https://openai.com/',
+        },
+        {
+          name: 'Anthropic',
+          icon: 'icon-[simple-icons--anthropic]',
+          url: 'https://anthropic.com/',
+        },
+        {
+          name: 'Ollama',
+          icon: 'icon-[simple-icons--ollama]',
+          url: 'https://ollama.com/',
+        },
+      ],
+    },
+    {
+      direction: 'left',
+      skills: [
         {
           name: 'React',
           icon: 'icon-[mdi--react]',
           url: 'https://reactjs.org/',
+        },
+        {
+          name: 'Vite',
+          icon: 'icon-[logos--vitejs]',
+          url: 'https://vitejs.dev/',
+        },
+        {
+          name: 'Zustand',
+          icon: 'icon-[mdi--cube-outline]',
+          url: 'https://zustand-demo.pmnd.rs/',
         },
         {
           name: 'Tanstack Start',
@@ -151,29 +181,19 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
           url: 'https://tanstack.com/start',
         },
         {
-          name: 'Tanstack Router',
-          icon: 'icon-[simple-icons--tanstack]',
-          url: 'https://tanstack.com/router',
-        },
-        {
           name: 'React Router',
           icon: 'icon-[simple-icons--reactrouter]',
           url: 'https://reactrouter.com/',
         },
         {
-          name: 'Next.js',
-          icon: 'icon-[devicon--nextjs]',
-          url: 'https://nextjs.org/',
-        },
-        {
-          name: 'Tailwind CSS',
-          icon: 'icon-[mdi--tailwind]',
-          url: 'https://tailwindcss.com/',
+          name: 'Tanstack Query',
+          icon: 'icon-[simple-icons--tanstack]',
+          url: 'https://tanstack.com/query',
         },
       ],
     },
     {
-      direction: 'left',
+      direction: 'right',
       skills: [
         {
           name: 'gRPC',
@@ -191,14 +211,39 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
           url: 'https://graphql.org/',
         },
         {
-          name: 'FastAPI',
-          icon: 'icon-[simple-icons--fastapi]',
-          url: 'https://fastapi.tiangolo.com/',
+          name: 'Echo',
+          icon: 'icon-[mdi--hexagon-outline]',
+          url: 'https://echo.labstack.com/',
         },
         {
           name: 'Django',
           icon: 'icon-[simple-icons--django]',
           url: 'https://www.djangoproject.com/',
+        },
+        {
+          name: 'FastAPI',
+          icon: 'icon-[simple-icons--fastapi]',
+          url: 'https://fastapi.tiangolo.com/',
+        },
+      ],
+    },
+    {
+      direction: 'left',
+      skills: [
+        {
+          name: 'Kafka',
+          icon: 'icon-[simple-icons--apachekafka]',
+          url: 'https://kafka.apache.org/',
+        },
+        {
+          name: 'Spark',
+          icon: 'icon-[simple-icons--apachespark]',
+          url: 'https://spark.apache.org/',
+        },
+        {
+          name: 'CubeJS',
+          icon: 'icon-[mdi--cube-outline]',
+          url: 'https://cube.dev/',
         },
       ],
     },
@@ -206,39 +251,39 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
       direction: 'right',
       skills: [
         {
-          name: 'Docker',
-          icon: 'icon-[mdi--docker]',
-          url: 'https://www.docker.com/',
-        },
-        {
           name: 'Kubernetes',
           icon: 'icon-[mdi--kubernetes]',
           url: 'https://kubernetes.io/',
         },
         {
-          name: 'Github Actions',
+          name: 'Docker',
+          icon: 'icon-[mdi--docker]',
+          url: 'https://www.docker.com/',
+        },
+        {
+          name: 'GitHub Actions',
           icon: 'icon-[simple-icons--githubactions]',
           url: 'https://github.com/features/actions',
         },
         {
-          name: 'Jenkins',
-          icon: 'icon-[devicon--jenkins]',
-          url: 'https://www.jenkins.io/',
+          name: 'Helm',
+          icon: 'icon-[simple-icons--helm]',
+          url: 'https://helm.sh/',
         },
-        {
-          name: 'Ubuntu',
-          icon: 'icon-[mdi--ubuntu]',
-          url: 'https://ubuntu.com/',
-        },
-        {
-          name: 'Git',
-          icon: 'icon-[mdi--git]',
-          url: 'https://git-scm.com/',
-        },
+      ],
+    },
+    {
+      direction: 'left',
+      skills: [
         {
           name: 'PostgreSQL',
           icon: 'icon-[simple-icons--postgresql]',
           url: 'https://www.postgresql.org/',
+        },
+        {
+          name: 'MongoDB',
+          icon: 'icon-[simple-icons--mongodb]',
+          url: 'https://www.mongodb.com/',
         },
         {
           name: 'Redis',
@@ -246,9 +291,19 @@ export const SKILLSSHOWCASE_CONFIG: SkillsShowcaseConfig = {
           url: 'https://redis.io/',
         },
         {
-          name: 'Vercel',
-          icon: 'icon-[lineicons--vercel]',
-          url: 'https://vercel.com/',
+          name: 'TimescaleDB',
+          icon: 'icon-[simple-icons--timescale]',
+          url: 'https://www.timescale.com/',
+        },
+        {
+          name: 'ChromaDB',
+          icon: 'icon-[mdi--database-outline]',
+          url: 'https://www.trychroma.com/',
+        },
+        {
+          name: 'Pinecone',
+          icon: 'icon-[mdi--pine-tree]',
+          url: 'https://www.pinecone.io/',
         },
       ],
     },
@@ -266,9 +321,9 @@ export const EXPERIENCE_CONFIG: ExperienceConfig = {
       startDate: 'April 2024',
       endDate: 'Present',
       description: [
-        'Lead cross-functional team of 8 engineers establishing technical roadmaps for cloud-native platform serving 50+ Industry 4.0 enterprise clients',
-        'Optimized Kubernetes infrastructure processing 10M+ requests daily, achieving 30% cost reduction ($120K+ annually) through resource optimization and auto-scaling strategies',
-        'Mentor engineers on system design and code reviews, reducing onboarding time by 40%',
+        'Lead cross-functional team of 6 engineers establishing technical roadmaps for cloud-native platform serving 5+ Industry 4.0 clients',
+        'Architected production-grade agentic AI system using LangGraph and Claude API, automating industrial data analysis and reducing manual analysis time by 70%',
+        'Built RAG-powered knowledge retrieval using LangChain, Pydantic validation, and Pinecone vector database, enabling natural language queries across 100K+ documents with 85% accuracy',
       ],
     },
     {
@@ -278,9 +333,8 @@ export const EXPERIENCE_CONFIG: ExperienceConfig = {
       startDate: 'April 2022',
       endDate: 'March 2024',
       description: [
-        'Built 15+ production microservices using Golang and Python for industrial IoT platform processing real-time data from 1000+ sensors with sub-100ms latency',
-        'Engineered RESTful and GraphQL APIs reducing response times by 60%, supporting 20+ internal applications',
-        'Led Jenkins to GitHub Actions migration, cutting CI/CD costs by 50% and build times from 20 to 10 minutes',
+        'Architected edge-to-cloud data pipeline streaming 10K+ factory sensors to Kafka with offline buffering and active-passive failover for air-gapped networks, processing 864M+ points daily via Spark to populate TimescaleDB with 99.9% reliability',
+        'Built CubeJS semantic layer integrating Snowflake and PostgreSQL, enabling unified analytics across 50+ production datasets covering batches, recipes, materials, and live telemetry for 15+ industrial clients',
       ],
     },
     {
@@ -292,7 +346,6 @@ export const EXPERIENCE_CONFIG: ExperienceConfig = {
       description: [
         'Developed full-stack features using ReactJS, Redux, Python, and Golang, reducing page load times by 45% through code splitting and backend optimization',
         'Containerized 10+ legacy applications using Docker and Kubernetes, enabling consistent deployments across environments',
-        'Implemented testing frameworks with Jest, Pytest, and Golang achieving 85% code coverage and 60% reduction in production bugs',
       ],
     },
     {
