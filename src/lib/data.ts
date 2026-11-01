@@ -12,7 +12,7 @@ export function postsSort(posts: CollectionEntry<'posts'>[]) {
 // 获取所有非草稿文章，按时间排序
 export async function getAllPosts(): Promise<CollectionEntry<'posts'>[]> {
   const allPosts = await getCollection('posts')
-  return postsSort(allPosts.filter((post) => !post.data.draft))
+  return postsSort(allPosts.filter((post) => !post.data.draft || import.meta.env.DEV))
 }
 
 // 获取所有置顶文章
@@ -25,7 +25,7 @@ export async function getPinnedPosts(): Promise<CollectionEntry<'posts'>[]> {
 // 获取最新的固定数量的文章
 export async function getNumPosts(size: number): Promise<CollectionEntry<'posts'>[]> {
   const allPosts = await getCollection('posts')
-  return postsSort(allPosts.filter((post) => !post.data.draft)).slice(0, size)
+  return postsSort(allPosts.filter((post) => !post.data.draft || import.meta.env.DEV)).slice(0, size)
 }
 
 // 获取标签
