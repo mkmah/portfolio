@@ -81,7 +81,14 @@ const ogImage = new URL(image || SITE.ogImage, Astro.url)
 }
 {
   ANALYTICS_CONFIG.vercount?.enabled && (
-    <script is:inline defer src="https://events.vercount.one/js" data-astro-rerun></script>
+    <script is:inline>
+      // The counter can take seconds to answer, so it only starts once the page is there.
+      document.addEventListener('astro:page-load', () => {
+        const counter = document.createElement('script')
+        counter.src = 'https://events.vercount.one/js'
+        document.head.append(counter)
+      })
+    </script>
   )
 }
 {

@@ -9,6 +9,8 @@ export class Brush {
   readonly texture: THREE.DataTexture
   private readonly cells = new Float32Array(WIDTH * HEIGHT * 4)
   private readonly pixels = new Uint16Array(WIDTH * HEIGHT * 4)
+  /** Nothing has to be sent to the GPU while no strand is pressed. */
+  private isFlat = false
   private last: { x: number; y: number } | null = null
 
   constructor() {
@@ -24,6 +26,7 @@ export class Brush {
     const dy = y - from.y
     const distance = Math.hypot(dx, dy)
     if (distance < 1e-4) return
+    this.isFlat = false
     const steps = Math.min(24, Math.ceil(distance / STEP))
     const strength = Math.min(1, distance * 30) * 0.6
     for (let i = 1; i <= steps; i++) {
@@ -54,7 +57,13 @@ export class Brush {
 
   step(dt: number, seconds: number) {
     const fade = Math.exp(-dt / seconds)
-    for (let i = 2; i < this.cells.length; i += 4) this.cells[i] *= fade
+    if (this.isFlat) return
+    let most = 0
+    for (let i = 2; i < this.cells.length; i += 4) most = Math.max(most, (this.cells[i] *= fade))
+    if (most < 0.002) {
+      this.cells.fill(0)
+      this.isFlat = true
+    }
     for (let i = 0; i < this.cells.length; i++) this.pixels[i] = THREE.DataUtils.toHalfFloat(this.cells[i])
     this.texture.needsUpdate = true
   }

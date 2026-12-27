@@ -1,25 +1,33 @@
-import { AGENT_STOPS, CAREER_END, CAREER_START, COMPANIES, CV_LINES, PIPELINE, ROLES, SKILLS } from '~/data/profile'
-import type { Company } from '~/data/profile'
+import { PIPELINE, SKILLS } from '~/data/profile'
 import { TONE } from './coats'
-import { ball, letteredCoat, letters, slab, tube, type Form } from './forms'
+import { ball, letteredCoat, letters, mark, slab, tube, type Form } from './forms'
+import { MARKS, type Mark } from './marks'
 import { CLOUD_START, FIELD_END } from './pipeline'
 import { RISE_FROM } from './shader'
+import { PART, type Coat } from './strands'
 
 const { sin, cos, min, PI } = Math
 
-export const STAGES = ['hero', 'career', 'agent', 'pipeline', 'skills', 'otto', 'lumen', 'cardwatch', 'more', 'ask', 'contact'] as const
+export const STAGES = [
+  'hero',
+  'cursor',
+  'screen',
+  'layers',
+  'pipeline',
+  'team',
+  'mind',
+  'otto',
+  'lumen',
+  'cardwatch',
+  'skills',
+  'contact',
+] as const
 export type Stage = (typeof STAGES)[number]
 
-/** Each stage's parts light up through their own groups. */
-export const GROUP = {
-  ask: 0,
-  agent: 21,
-  more: 26,
-  role: RISE_FROM,
-  company: RISE_FROM + 5,
-  lumen: RISE_FROM + 8,
-  skill: RISE_FROM + 16,
-}
+/** Parts light up through their own groups. */
+export const GROUP = { lumen: RISE_FROM, skill: RISE_FROM + 8, blink: RISE_FROM + 16 }
+
+export type Point = [x: number, y: number, z: number]
 
 export interface Size {
   /** World units. */
@@ -31,144 +39,226 @@ export interface Size {
 
 const isTall = (size: Size) => size.aspect < 0.8
 
-// ---- Career. The labels on the page use the same layout, so both read it from here.
+// ---- The career
 
-export const COMPANY_ORDER: Company[] = ['newpage', 'quartic']
-const COMPANY_TONE = { newpage: TONE.coral, quartic: TONE.otto }
-
-interface Box {
-  left: number
-  width: number
-  /** From the top. */
-  middle: number
-  height: number
-}
-
-/** Boxes as fractions of the career stage. */
-export function careerLayout(tall: boolean): { roles: Box[]; words: Record<Company, Box> } {
-  const rows = tall ? 8.4 : 6
-  const middles = tall ? [1.95, 4.7, 5.7, 6.7, 7.7] : [1, 2.5, 3.5, 4.5, 5.5]
-  const at = (year: number) => (year - CAREER_START) / (CAREER_END - CAREER_START)
-  return {
-    roles: ROLES.map((role, i) => ({
-      left: at(role.from),
-      width: at(role.to) - at(role.from),
-      middle: middles[i] / rows,
-      height: 0.6 / rows,
-    })),
-    words: {
-      newpage: { left: 0, width: tall ? 0.8 : 0.4, middle: (tall ? 0.7 : 1) / rows, height: 1.7 / rows },
-      quartic: { left: 0, width: tall ? 0.96 : 0.4, middle: (tall ? 3.3 : 3) / rows, height: 1.7 / rows },
-    },
-  }
-}
-
-function career(size: Size): Form[] {
-  const { width, height } = size
-  const { roles, words } = careerLayout(isTall(size))
+function cursor({ width, height }: Size): Form[] {
+  const u = min(width, height * 1.2)
   return [
-    ...roles.map((box, i) =>
+    letters({ text: '>', x: -u * 0.2, y: 0, width: u * 0.42, height: u * 0.5 }, 0.09, { tone: TONE.coral, length: 0.75, density: 1.4 }),
+    slab(
+      u * 0.2,
+      -u * 0.02,
+      { width: u * 0.2, height: u * 0.44, corner: u * 0.05, depth: 0.1 },
+      { tone: TONE.cream, length: 0.8, group: GROUP.blink }
+    ),
+  ]
+}
+
+/** A small web app, felted. */
+function page(w: number, z: number): Form[] {
+  const h = w * PAGE_SHAPE
+  const on = z + 0.05
+  const bar = (x: number, tall: number, tone: number) =>
+    slab(
+      x * w,
+      (-0.34 + tall / 2) * h,
+      { width: w * 0.105, height: h * tall, corner: w * 0.03, depth: 0.04 },
+      { z: on, tone, length: 0.36 }
+    )
+  const line = (y: number, length: number) =>
+    slab(
+      (-0.41 + length / 2) * w,
+      y * h,
+      { width: w * length, height: h * 0.05, corner: 1, depth: 0.02, combed: 0 },
+      { z: on, tone: TONE.ink, length: 0.26, density: 1.6 }
+    )
+  return [
+    slab(0, 0, { width: w, height: h, corner: w * 0.085, depth: 0.06 }, { z, tone: TONE.cream, length: 0.45 }),
+    ...[TONE.coral, TONE.mint, TONE.moss].map((tone, i) =>
+      ball((-0.39 + i * 0.07) * w, 0.37 * h, w * 0.024, { z: on, tone, length: 0.26, density: 1.6 })
+    ),
+    line(0.2, 0.36),
+    line(0.1, 0.28),
+    line(0, 0.32),
+    slab(
+      -0.22 * w,
+      -0.24 * h,
+      { width: w * 0.38, height: h * 0.2, corner: w * 0.05, depth: 0.05 },
+      { z: on, tone: TONE.moss, length: 0.4 }
+    ),
+    bar(0.09, 0.28, TONE.moss),
+    bar(0.22, 0.44, TONE.mint),
+    bar(0.35, 0.62, TONE.coral),
+  ]
+}
+/** Height of the page against its width. */
+const PAGE_SHAPE = 0.8
+
+const layerWidth = ({ width, height }: Size) => min(width * 0.48, height * 0.62)
+/** Distance between two layers, against their width. */
+const LAYER_GAP = 0.72
+
+/** The page in front, the services it calls, and ten apps in containers. */
+function layers(size: Size): Form[] {
+  const w = layerWidth(size)
+  const h = w * PAGE_SHAPE
+  const gap = w * LAYER_GAP
+  const sheet = { width: w, height: h, corner: w * 0.085, depth: 0.05 }
+  const hub: [number, number] = [0, -0.02]
+  const services: [number, number][] = [
+    [-0.28, 0.2],
+    [0.28, 0.2],
+    [-0.28, -0.24],
+    [0.28, -0.24],
+  ]
+  return [
+    ...page(w, gap),
+    slab(0, 0, sheet, { z: 0, tone: TONE.moss, length: 0.45 }),
+    ...services.map(([x, y]) =>
+      tube((t) => [x * w * t, (hub[1] + (y - hub[1]) * t) * h], w * 0.35, w * 0.022, {
+        z: 0.06,
+        tone: TONE.cream,
+        length: 0.25,
+        density: 1.4,
+      })
+    ),
+    ...services.map(([x, y]) => ball(x * w, y * h, w * 0.08, { z: 0.06, tone: TONE.cream, length: 0.4 })),
+    ball(hub[0] * w, hub[1] * h, w * 0.12, { z: 0.06, tone: TONE.coral, length: 0.4 }),
+    slab(0, 0, sheet, { z: -gap, tone: TONE.mint, length: 0.45 }),
+    ...Array.from({ length: 10 }, (_, i) =>
       slab(
-        (box.left + box.width / 2 - 0.5) * width,
-        (0.5 - box.middle) * height,
-        { width: box.width * width, height: box.height * height, corner: box.height * height * 0.5, depth: 0.05, combed: 0 },
-        { tone: COMPANY_TONE[ROLES[i].company], length: 0.55, group: GROUP.role + i }
+        ((i % 5) - 2) * w * 0.18,
+        (i < 5 ? 0.17 : -0.17) * h,
+        { width: w * 0.145, height: h * 0.26, corner: w * 0.035, depth: 0.09 },
+        { z: -gap + 0.04, tone: i === 6 ? TONE.coral : TONE.ink, length: 0.36 }
       )
     ),
-    ...COMPANY_ORDER.map((company, i) => {
-      const box = words[company]
-      return letters(
-        {
-          text: COMPANIES[company].word,
-          x: (box.left - 0.5) * width,
-          y: (0.5 - box.middle) * height,
-          width: box.width * width,
-          height: box.height * height,
-          align: 'left',
-          spacing: 0.035,
-        },
-        0.05,
-        { tone: COMPANY_TONE[company], length: isTall(size) ? 0.3 : 0.32, group: GROUP.company + i, density: 2 }
-      )
-    }),
   ]
 }
 
-// ---- Agent. A ring with a ball at every stop, clockwise from the top.
+/** On a phone the readings rise from the field to a cloud above it. This is the share of the height the field takes. */
+export const FIELD_UP = 0.38
 
-export const ringRadius = (width: number, height: number) => min(width, height) * (width > height ? 0.31 : 0.36)
-export const ringPoint = (t: number, radius: number): [number, number] => [
-  cos(PI / 2 - t * 2 * PI) * radius,
-  sin(PI / 2 - t * 2 * PI) * radius,
-]
+/** Where the cable runs, from the field to the cloud, as fractions of the pipeline. */
+const cableEnds = (size: Size) =>
+  isTall(size) ? [FIELD_UP, FIELD_UP + ((1 - FIELD_UP) * (CLOUD_START - FIELD_END)) / (1 - FIELD_END)] : [FIELD_END, CLOUD_START]
 
-function agent({ width, height }: Size): Form[] {
-  const radius = ringRadius(width, height)
-  const tones = [TONE.cream, TONE.pink, TONE.coral, TONE.silk, TONE.cream]
-  return [
-    tube((t) => ringPoint(t, radius), radius * 2 * PI, radius * 0.1, { tone: TONE.lilac, length: 0.7 }),
-    ...AGENT_STOPS.map((_, i) => {
-      const [x, y] = ringPoint(i / AGENT_STOPS.length, radius)
-      return ball(x, y, radius * 0.29, { group: GROUP.agent + i, tone: tones[i], length: 0.85, z: 0.02 })
-    }),
-  ]
-}
-
-// ---- Pipeline. A field with one strand per sensor, a cable, and a cloud.
-
-function pipeline({ width, height }: Size): Form[] {
-  const fieldWidth = width * FIELD_END
+/** A field with one strand per sensor, a cable, and a cloud. */
+function pipeline(size: Size): Form[] {
+  const tall = isTall(size)
+  // `long` runs from the field to the cloud, `wide` across it.
+  const [long, wide] = tall ? [size.height, size.width] : [size.width, size.height]
+  const turned = (along: number, across: number): [number, number] => (tall ? [across, along] : [along, across])
+  const [fieldEnd, cloudStart] = cableEnds(size)
   const field: Form = {
     area: 0,
     at(u, v, random) {
-      const angle = -1.2 + 0.3 * sin(u * 9 + v * 4)
-      return {
-        root: [-width / 2 + u * fieldWidth + (random() - 0.5) * 0.006, (v - 0.5) * height * 0.88 + (random() - 0.5) * 0.008, 0],
-        normal: [0, 0, 1],
-        comb: [cos(angle) * 0.6, sin(angle) * 0.6, 0],
-      }
+      const lean = tall ? 1.9 + 0.3 * sin(u * 9 + v * 4) : -1.2 + 0.3 * sin(u * 9 + v * 4)
+      const along = (u * fieldEnd - 0.5) * long + (random() - 0.5) * 0.006
+      const across = (v - 0.5) * wide * 0.88 + (random() - 0.5) * 0.008
+      return { root: [...turned(along, across), 0], normal: [0, 0, 1], comb: [cos(lean) * 0.6, sin(lean) * 0.6, 0] }
     },
-    exactly: { strands: PIPELINE.sensors, columns: 200 },
-    tone: TONE.lilac,
-    length: 1.35,
-    width: 3.4,
+    exactly: { strands: PIPELINE.sensors, columns: tall ? 80 : 200 },
+    tone: TONE.moss,
+    length: tall ? 1 : 1.35,
+    width: tall ? 2.6 : 3.4,
   }
-  const cloudWidth = width * (1 - CLOUD_START)
-  const cloudX = width * (CLOUD_START - 0.5) + cloudWidth * 0.46
-  const puff = min(cloudWidth * 0.46, height * 0.42)
-  const cable = tube(
-    (t) => [-width / 2 + fieldWidth + t * (cloudX - puff * 0.6 + width / 2 - fieldWidth), sin(t * 2 * PI) * height * 0.05],
-    width * 0.16,
-    height * 0.018,
-    { tone: TONE.cream, length: 0.3, density: 0.8 }
-  )
+  const cloudRoom = long * (1 - cloudStart)
+  const puff = tall ? min(cloudRoom * 0.56, wide * 0.36) : min(cloudRoom * 0.46, wide * 0.42)
+  const [cloudX, cloudY] = turned(long * (cloudStart - 0.5) + (tall ? puff * 0.8 : cloudRoom * 0.46), 0)
+  const start = (fieldEnd - 0.5) * long
+  const end = (tall ? cloudY : cloudX) - puff * 0.6
+  const cable = tube((t) => turned(start + t * (end - start), sin(t * 2 * PI) * wide * 0.05), long * 0.16, tall ? 0.016 : wide * 0.018, {
+    tone: TONE.cream,
+    length: 0.3,
+    density: 0.8,
+  })
   const cloud = { tone: TONE.cream, length: 0.9 }
   return [
     field,
     cable,
-    ball(cloudX - puff * 0.55, -puff * 0.18, puff * 0.5, cloud),
-    ball(cloudX + puff * 0.5, -puff * 0.2, puff * 0.46, cloud),
-    ball(cloudX, puff * 0.18, puff * 0.66, { ...cloud, z: 0.02 }),
-    ball(cloudX + puff * 0.1, -puff * 0.32, puff * 0.42, { ...cloud, z: 0.05 }),
+    ball(cloudX - puff * 0.55, cloudY - puff * 0.18, puff * 0.5, cloud),
+    ball(cloudX + puff * 0.5, cloudY - puff * 0.2, puff * 0.46, cloud),
+    ball(cloudX, cloudY + puff * 0.18, puff * 0.66, { ...cloud, z: 0.02 }),
+    ball(cloudX + puff * 0.1, cloudY - puff * 0.32, puff * 0.42, { ...cloud, z: 0.05 }),
   ]
 }
 
-// ---- Skills. One keycap per group, and a space bar for the last.
+/** `turn` runs once around, clockwise from the top. */
+const around = (turn: number, radius: number): [number, number] => [
+  cos(PI / 2 - turn * 2 * PI) * radius,
+  sin(PI / 2 - turn * 2 * PI) * radius,
+]
+const CREW_TONES = [TONE.cream, TONE.mint, TONE.cream, TONE.moss, TONE.mint]
 
-/** Each key's middle and size, measured from the middle of the stage. The page uses it to know which key is pointed at. */
+/** One in the middle, five around. */
+export function teamSpots({ width, height }: Size) {
+  const u = min(width, height) * 0.94
+  return [
+    { x: 0, y: 0, radius: u * 0.165, tone: TONE.coral as number },
+    ...CREW_TONES.map((tone, i) => {
+      const [x, y] = around(i / 5, u * 0.33)
+      return { x, y, radius: u * 0.15, tone: tone as number }
+    }),
+  ]
+}
+
+const team = (size: Size): Form[] => teamSpots(size).map(({ x, y, radius, tone }) => ball(x, y, radius, { tone, length: 0.9 }))
+
+export const mindRadius = ({ width, height }: Size) => min(width, height) * 0.25
+/** How far out the ring sits, against the radius of the mind. */
+const ORBIT = 1.66
+
+/** The one from the middle has grown, and the others became its tools. */
+function mind(size: Size): Form[] {
+  const r = mindRadius(size)
+  return [
+    ball(0, 0, r, { tone: TONE.coral, length: 1.1 }),
+    tube((t) => around(t, r * ORBIT), r * ORBIT * 2 * PI, r * 0.028, { tone: TONE.cream, length: 0.2, density: 1.6 }),
+    ...CREW_TONES.map((tone, i) => ball(...around(i / 5, r * ORBIT), r * 0.2, { tone, length: 0.45, z: 0.02 })),
+  ]
+}
+
+/** The spots the page writes a label next to. */
+export function labelPoints(stage: Stage, size: Size): Point[] {
+  if (stage === 'mind') return CREW_TONES.map((_, i) => [...around(i / 5, mindRadius(size) * ORBIT), 0])
+  if (stage !== 'layers') return []
+  const w = layerWidth(size)
+  const [edge, gap] = [(w * PAGE_SHAPE) / 2, w * LAYER_GAP]
+  return [
+    [w * 0.12, -edge, gap],
+    [w * -0.32, -edge, 0],
+    [w * -0.1, edge, -gap],
+  ]
+}
+
+// ---- Skills. One key per group with a logo on it, and a space bar for the last.
+
+/** The colour of each key, and the logos on it. A tone after a logo replaces its own colours. */
+const KEYS: { tone: number; logos: [mark: Mark, tone?: number][] }[] = [
+  { tone: TONE.otto, logos: [[MARKS.anthropic]] },
+  { tone: TONE.cream, logos: [[MARKS.cloudflare]] },
+  { tone: TONE.blue, logos: [[MARKS.docker, TONE.cream]] },
+  { tone: TONE.ink, logos: [[MARKS.react]] },
+  { tone: TONE.mint, logos: [[MARKS.postgresql]] },
+  { tone: TONE.cream, logos: [[MARKS.python]] },
+  { tone: TONE.coral, logos: [[MARKS.t3Code], [MARKS.claudeCode, TONE.cream], [MARKS.codex]] },
+]
+
+/** Each key's middle and size, measured from the middle of the keyboard. The page puts its buttons there. */
 export function keyLayout(width: number, height: number) {
   const columns = 3
   const barRow = 0.68
   const rows = (SKILLS.length - 1) / columns + barRow
   const cell = min(width / columns, height / rows)
-  const cap = cell * 0.84
+  const cap = cell * 0.88
   const keys = SKILLS.map((_, i) => {
     const isBar = i === SKILLS.length - 1
     return {
       x: isBar ? 0 : ((i % columns) - (columns - 1) / 2) * cell,
-      y: isBar ? ((barRow - rows) / 2 - 0.02) * cell : ((rows - 1) / 2 - Math.floor(i / columns)) * cell,
+      y: isBar ? ((barRow - rows) / 2) * cell : ((rows - 1) / 2 - Math.floor(i / columns)) * cell,
       width: isBar ? cell * (columns - 1) + cap : cap,
-      height: isBar ? cap * 0.55 : cap,
+      height: isBar ? cap * 0.6 : cap,
     }
   })
   return { cap, keys }
@@ -176,44 +266,38 @@ export function keyLayout(width: number, height: number) {
 
 function skills({ width, height }: Size): Form[] {
   const { cap, keys } = keyLayout(width, height)
-  const looks = [
-    [TONE.otto, TONE.cream],
-    [TONE.coral, TONE.cream],
-    [TONE.ink, TONE.cream],
-    [TONE.lilac, TONE.ink],
-    [TONE.pink, TONE.ink],
-    [TONE.cream, TONE.ink],
-    [TONE.coral, TONE.cream],
-  ]
-  return SKILLS.flatMap(({ key }, i) => {
-    const isBar = i === SKILLS.length - 1
-    const { x, y, width: capWidth, height: capHeight } = keys[i]
-    const [tone, letterTone] = looks[i]
+  return KEYS.flatMap(({ tone, logos }, i) => {
+    const key = keys[i]
     const group = GROUP.skill + i
+    const size = min(key.width, key.height) * 0.62
+    // Fur as long as on a big key would hide the logo on a small one.
+    const fur = min(1, cap / 0.42)
     return [
       slab(
-        x,
-        y,
-        { width: capWidth, height: capHeight, corner: cap * 0.27, depth: cap * 0.2, rim: cap * 0.2 },
-        { tone, length: 0.6, group }
+        key.x,
+        key.y,
+        { width: key.width, height: key.height, corner: cap * 0.27, depth: cap * 0.2, rim: cap * 0.2 },
+        { tone, length: 0.55 * fur, group }
       ),
-      letters({ text: key, x, y, width: capWidth * 0.62, height: capHeight * (isBar ? 0.5 : 0.4) }, 0.012, {
-        z: cap * 0.23,
-        tone: letterTone,
-        length: 0.3,
-        group,
-        density: 3,
-      }),
+      ...logos.map(([logo, logoTone], n) =>
+        mark(logo, { x: key.x + (n - (logos.length - 1) / 2) * cap * 0.8, y: key.y, width: size * 1.1, height: size }, cap * 0.06, {
+          z: cap * 0.21,
+          tone: logoTone,
+          length: 0.26 * fur,
+          group,
+          density: 3,
+        })
+      ),
     ]
   })
 }
 
 // ---- Projects
 
-export const ottoSize = (width: number, height: number) => min(width, height) * 0.68
+export const ottoSize = ({ width, height }: Size) => min(width, height) * 0.68
 
-function otto({ width, height }: Size): Form[] {
-  const side = ottoSize(width, height)
+function otto(size: Size): Form[] {
+  const side = ottoSize(size)
   return [
     slab(
       0,
@@ -244,14 +328,14 @@ function lumen({ width, height }: Size): Form[] {
     )
   return [
     slab(0, 0, { width: w, height: h, corner: w * 0.1, depth: 0.06 }, { tone: TONE.cream, length: 0.5 }),
-    block(0.2, 0.36, 0.46, 0.13, TONE.lilac, 0),
-    block(0, 0.13, 0.82, 0.15, TONE.pink, 1),
+    block(0.2, 0.36, 0.46, 0.13, TONE.moss, 0),
+    block(0, 0.13, 0.82, 0.15, TONE.mint, 1),
     ball(-w * 0.32, h * 0.13, w * 0.035, { z: 0.08, tone: TONE.coral, length: 0.35, group: GROUP.lumen + 1 }),
     line(-0.03, 0.74, 2),
     line(-0.1, 0.62, 3),
     line(-0.17, 0.68, 4),
     block(-0.24, -0.35, 0.32, 0.125, TONE.coral, 5),
-    block(0.1, -0.35, 0.28, 0.125, TONE.lilac, 6),
+    block(0.1, -0.35, 0.28, 0.125, TONE.moss, 6),
   ]
 }
 
@@ -280,87 +364,84 @@ function cardwatch({ width, height }: Size): Form[] {
   ]
 }
 
-/** A board of tasks, the way herdr-beads shows them. */
-function more({ width, height }: Size): Form[] {
-  const columns = [6, 4, 3, 5]
-  const tones = [TONE.lilac, TONE.pink, TONE.coral, TONE.cream]
-  const bead = min(width / 4.4, height / 6.3)
-  return columns.flatMap((count, column) =>
-    Array.from({ length: count }, (_, row) =>
-      ball((column - 1.5) * bead * 1.1, height / 2 - bead * (0.55 + row), bead * 0.4, {
-        tone: tones[column],
-        length: 0.62,
-        group: GROUP.more + column,
-      })
-    )
-  )
-}
-
-// ---- Ask. One ball per line of the CV, the oldest facts furthest out.
-
-export function askBalls(width: number, height: number) {
-  const reach = min(width, height) * 0.49
-  const rings = [1, 7, 13]
-  const balls: { x: number; y: number; radius: number }[] = []
-  rings.forEach((count, ring) => {
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * 2 * PI + ring * 0.5
-      const line = balls.length
-      balls.push({
-        x: cos(angle) * ring * reach * 0.385,
-        y: sin(angle) * ring * reach * 0.385,
-        radius: reach * (0.158 + 0.03 * sin(line * 2.4)),
-      })
-    }
-  })
-  return balls.slice(0, CV_LINES.length)
-}
-
-function ask({ width, height }: Size): Form[] {
-  const toneOf = (from: string) =>
-    from.startsWith('Newpage') ? TONE.coral : from.startsWith('Quartic') ? TONE.otto : from.startsWith('Skills') ? TONE.cream : TONE.pink
-  return askBalls(width, height).map(({ x, y, radius }, line) =>
-    ball(x, y, radius, { group: GROUP.ask + line, tone: toneOf(CV_LINES[line].from), length: 0.75 })
-  )
-}
-
 // ---- The two lettered sheets
 
 function hero(size: Size): Form[] {
   const { width, height } = size
   const tall = isTall(size)
   const word = { text: 'Manoj', x: 0, y: tall ? -0.34 : -0.3, width: width * (tall ? 0.94 : 0.9), height: height * 0.52 }
-  return [letteredCoat(width * 1.07, height * 1.1, word, { length: 0.85 })]
+  return letteredCoat(width * 1.07, height * 1.1, word, tall ? { density: 6, length: 0.8 } : { density: 1.8 }, { length: 0.85 })
 }
 
 function contact(size: Size): Form[] {
   const { width, height } = size
   const tall = isTall(size)
   const word = { text: tall ? 'Say\nhi' : 'Say hi', x: 0, y: tall ? -0.12 : -0.2, width: width * 0.9, height: height * (tall ? 0.5 : 0.62) }
-  return [letteredCoat(width * 1.07, height * 1.12, word, { length: 0.85 })]
+  return letteredCoat(width * 1.07, height * 1.12, word, { density: tall ? 3 : 1.8 }, { length: 0.85 })
 }
 
 export const SHAPES: Record<Stage, (size: Size) => Form[]> = {
   hero,
-  career,
-  agent,
+  cursor,
+  screen: ({ width, height }) => page(min(width * 0.86, height * 1.05), 0),
+  layers,
   pipeline,
-  skills,
+  team,
+  mind,
   otto,
   lumen,
   cardwatch,
-  more,
-  ask,
+  skills,
   contact,
 }
 
-/** How each sculpture is turned toward the viewer, and whether it follows the cursor. */
-export const POSE: Partial<Record<Stage, [x: number, y: number, z: number]>> = {
-  agent: [-0.42, 0, 0],
-  skills: [-0.32, 0.18, 0.04],
+/** The camera at each chapter. It glides from one to the next. */
+export const SHOT: Record<Stage, [pitch: number, yaw: number, roll: number]> = {
+  hero: [0, 0, 0],
+  cursor: [-0.08, -0.42, 0.02],
+  screen: [-0.16, 0.3, 0.02],
+  layers: [0.34, 0.74, 0],
+  pipeline: [-0.5, 0, 0],
+  team: [0, 0, 0],
+  mind: [0, 0, 0],
   otto: [0, 0, 0],
-  lumen: [-0.12, -0.3, 0],
-  cardwatch: [-0.35, 0.42, 0.1],
-  more: [-0.15, -0.25, 0],
-  ask: [0, 0, 0],
+  lumen: [-0.12, -0.34, 0],
+  cardwatch: [-0.3, 0.42, 0.08],
+  skills: [-0.24, 0.16, 0.02],
+  contact: [0, 0, 0],
+}
+
+/** How far the camera goes in on the way out of a chapter. */
+export const PUSH: Partial<Record<Stage, number>> = {
+  hero: 0.5,
+  cursor: 0.12,
+  screen: 0.25,
+  layers: 0.75,
+  pipeline: -0.25,
+  mind: 0.45,
+  otto: 0.3,
+  cardwatch: 0.2,
+  skills: 0.4,
+}
+
+// ---- Which pieces turn into which
+
+/** The cable and the cloud have strands of the normal width, and the field has wide ones. */
+const isWide = (coat: Coat, at: number) => coat[at + PART.group] - Math.floor(coat[at + PART.group]) > 0.125
+const depthOf = (coat: Coat, at: number) => coat[at + PART.root + 2]
+
+/** The piece of a shape the strand at `at` belongs to. Each piece spreads over the whole next shape, so a cursor can widen into a screen. */
+export function pieceOf(stage: Stage, coat: Coat, at: number) {
+  if (stage === 'cursor') return coat[at + PART.tone]
+  if (stage === 'layers') return depthOf(coat, at) > 0.12 ? 0 : depthOf(coat, at) > -0.12 ? 1 : 2
+  if (stage === 'pipeline') return Number(isWide(coat, at))
+  return 0
+}
+
+type Test = (coat: Coat, at: number) => boolean
+const isCoral: Test = (coat, at) => coat[at + PART.tone] === TONE.coral
+/** Strands that have to become one certain part of a shape. The services become the field, and the lead becomes the mind. */
+export const HEIRS: Partial<Record<Stage, [from: Test, to: Test]>> = {
+  pipeline: [(coat, at) => Math.abs(depthOf(coat, at)) < 0.12, isWide],
+  mind: [isCoral, isCoral],
 }

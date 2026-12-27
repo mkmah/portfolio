@@ -33,6 +33,8 @@ export class Badge {
   readonly group = new THREE.Group()
   /** Turns the card a little toward the cursor, from -1 to 1. */
   lookX = 0
+  /** Which way is down for it, sideways. A tilted phone changes this, from -1 to 1. */
+  sway = 0
 
   private readonly card = new THREE.Group()
   private readonly body: THREE.Mesh
@@ -58,7 +60,7 @@ export class Badge {
 
     const outline = roundedCard(new THREE.Shape(), CARD_WIDTH / 2, CARD_HEIGHT / 2, CORNER)
     this.body = new THREE.Mesh(
-      new THREE.ExtrudeGeometry(outline, { depth: CARD_DEPTH, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 3, curveSegments: 24 }),
+      new THREE.ExtrudeGeometry(outline, { depth: CARD_DEPTH, bevelEnabled: false, curveSegments: 24 }),
       new THREE.MeshPhysicalMaterial({ color: BLACK, roughness: 0.5, envMap, envMapIntensity: 0.5 })
     )
     this.body.position.z = -CARD_DEPTH / 2
@@ -119,8 +121,12 @@ export class Badge {
     this.grip = null
   }
 
-  flip() {
+  /** Turns it over. Without motion it is simply the other way round. */
+  flip(instantly: boolean) {
     this.facing = this.facing ? 0 : Math.PI
+    if (!instantly) return
+    this.yaw = this.facing
+    this.pose()
   }
 
   step(dt: number) {
@@ -141,6 +147,7 @@ export class Badge {
       move.subVectors(knot.at, knot.before).multiplyScalar(0.992)
       knot.before.copy(knot.at)
       knot.at.add(move)
+      knot.at.x += GRAVITY * this.sway * h * h
       knot.at.y -= GRAVITY * h * h
     })
 
@@ -202,10 +209,14 @@ function pull(a: Knot, b: Knot, distance: number, weightA: number, weightB: numb
 }
 
 function drawn(width: number, height: number, draw: (context: CanvasRenderingContext2D) => void) {
+  // Phones show the badge at a third of the size.
+  const scale = Math.min(innerWidth, innerHeight) < 600 ? 0.5 : 1
   const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  draw(canvas.getContext('2d')!)
+  canvas.width = width * scale
+  canvas.height = height * scale
+  const context = canvas.getContext('2d')!
+  context.scale(scale, scale)
+  draw(context)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
@@ -396,7 +407,7 @@ function holder(envMap: THREE.Texture) {
   tab.holes.push(slot)
 
   const plastic = new THREE.MeshPhysicalMaterial({ color: BLACK, roughness: 0.45, clearcoat: 0.25, envMap, envMapIntensity: 0.6 })
-  const cut = { depth: 0.13, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3, curveSegments: 20 }
+  const cut = { depth: 0.13, bevelEnabled: false, curveSegments: 20 }
   const frameMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(frame, cut), plastic)
   frameMesh.position.z = -0.065
   const tabMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(tab, { ...cut, depth: 0.05 }), plastic)

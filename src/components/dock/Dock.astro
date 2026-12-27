@@ -2,13 +2,14 @@
 import Mark from '~/components/base/Mark.astro'
 
 /** The site's only navigation. A furry marker slides to the chapter you are in. */
+// The chapters come in the order they are scrolled through, and then what opens somewhere else.
 const LINKS = [
   { label: 'Work', href: '/#career', section: 'career' },
-  { label: 'Skills', href: '/#skills', section: 'skills' },
   { label: 'Projects', href: '/#projects', section: 'projects' },
+  { label: 'Skills', href: '/#skills', section: 'skills' },
+  { label: 'Contact', href: '/#contact', section: 'contact' },
   { label: 'Ask', href: '/#ask', section: 'ask' },
   { label: 'Blog', href: '/posts', section: 'blog' },
-  { label: 'Contact', href: '/#contact', section: 'contact' },
 ]
 const onBlog = Astro.url.pathname !== '/'
 ---

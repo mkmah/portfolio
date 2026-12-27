@@ -3,7 +3,7 @@ import * as THREE from 'three'
 const CREAM = '#fff1dc'
 const TUBE = 0.027
 
-/** Otto's eyes. They follow the cursor, blink, and smile while he is being stroked. */
+/** A pair of eyes. They follow the cursor, blink, and smile while they are being stroked. */
 export class Eyes {
   readonly group = new THREE.Group()
   private readonly open: THREE.Mesh[]
@@ -12,8 +12,9 @@ export class Eyes {
   private blink = 0
   private nextBlink = 2
 
-  constructor() {
-    const material = new THREE.MeshPhysicalMaterial({ color: CREAM, roughness: 0.35 })
+  /** Lights in a hidden group go out, so eyes that are not always there use the scene's. */
+  constructor(color = CREAM, lit = true) {
+    const material = new THREE.MeshPhysicalMaterial({ color, roughness: 0.35 })
     this.open = [0, 1].map(() => new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.085, 8, 24), material))
     this.smiling = [0, 1].map(() => {
       const arc = new THREE.Mesh(new THREE.TorusGeometry(0.075, TUBE, 12, 32, Math.PI), material)
@@ -26,10 +27,11 @@ export class Eyes {
     })
     const sun = new THREE.DirectionalLight('#ffffff', 2.2)
     sun.position.set(-2, 4, 5)
-    this.group.add(...this.open, ...this.smiling, sun, new THREE.HemisphereLight('#ffffff', '#9080ff', 1.6))
+    this.group.add(...this.open, ...this.smiling)
+    if (lit) this.group.add(sun, new THREE.HemisphereLight('#ffffff', '#9080ff', 1.6))
   }
 
-  /** How far Otto is hopping, for the fur to follow. */
+  /** How far a happy one is hopping, for the fur to follow. */
   hop(time: number) {
     return Math.abs(Math.sin(time * 7)) * 0.05 * this.joy
   }
@@ -42,14 +44,15 @@ export class Eyes {
     mouse: { x: number; y: number }
     time: number
     dt: number
-    still: boolean
+    /** Whether there is a pointer that can stroke them. */
+    strokable: boolean
   }) {
-    const { x, y, size, shown, mouse, time, dt, still } = options
+    const { x, y, size, shown, mouse, time, dt, strokable } = options
     this.group.visible = shown > 0.01
     if (!this.group.visible) return
 
-    const petted = Math.hypot(mouse.x - x, mouse.y - y) < size * 0.45
-    this.joy += ((petted && !still ? 1 : 0) - this.joy) * (1 - Math.exp(-dt * 9))
+    const petted = strokable && Math.hypot(mouse.x - x, mouse.y - y) < size * 0.45
+    this.joy += ((petted ? 1 : 0) - this.joy) * (1 - Math.exp(-dt * 9))
     if (time > this.nextBlink) {
       this.blink = 1
       this.nextBlink = time + 2 + Math.random() * 3

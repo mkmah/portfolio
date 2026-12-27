@@ -1,5 +1,6 @@
-import type { Strands, Vec3 } from './strands'
+import { packGroup, PART, STRIDE, type Coat, type Vec3 } from './strands'
 import { TONE } from './coats'
+import type { Mark } from './marks'
 
 /** The soft building blocks every shape is made of. Sizes are in world units, where the screen is 2 tall. */
 
@@ -186,38 +187,74 @@ function letterMask(
     context.fillText(line, originX, h / 2 - y * pixelsPerUnit + (i - (lines.length - 1) / 2) * size * 0.84)
   })
   const { data } = context.getImageData(0, 0, w, h)
+  const solid = (column: number, row: number) => data[(row * w + column) * 4 + 3] / 255
   const at = (px: number, py: number) => {
     const column = max(0, min(w - 1, floor((px / sheetWidth + 0.5) * w)))
     const row = max(0, min(h - 1, floor((0.5 - py / sheetHeight) * h)))
-    return data[(row * w + column) * 4 + 3] / 255
+    return solid(column, row)
   }
-  return { at, canvas, width: w, height: h }
+  return { at, solid, canvas, width: w, height: h }
 }
 
 const slopeOf = (solid: (x: number, y: number) => number, x: number, y: number, reach: number, steepness: number) =>
   unit([-(solid(x + reach, y) - solid(x - reach, y)) * steepness, -(solid(x, y + reach) - solid(x, y - reach)) * steepness, 1])
 
-/** A whole screen of coat with a word standing out of it. */
-export function letteredCoat(width: number, height: number, lettering: Lettering, look: Look = {}): Form {
-  const { at: solid } = letterMask(width, height, 900 / height, lettering)
-  return {
-    area: width * height,
-    ...look,
-    at(u, v) {
-      const x = (u - 0.5) * width
-      const y = (v - 0.5) * height
-      const letter = solid(x, y)
-      const wander = sin(x * 1.7 + y * 2.3) + 0.5 * sin(x * 3.9 - y * 2.7)
-      const angle = letter > 0.5 ? 0.75 : -1.25 + wander * 0.35
-      return {
-        root: [x, y, letter * 0.05],
-        normal: slopeOf(solid, x, y, 0.009, 0.95),
-        comb: [cos(angle) * 0.82, sin(angle) * 0.82, 0],
-        tone: letter * TONE.silk,
-        length: letter > 0.5 ? 1.12 : 1,
-      }
-    },
+/**
+ * A whole screen of coat with a word standing out of it. The word is grown `density` times as thick as the rest,
+ * because that is where people look, and the coat around it gets wider strands to stay closed.
+ */
+export function letteredCoat(
+  width: number,
+  height: number,
+  lettering: Lettering,
+  word: { density: number; length?: number },
+  look: Look = {}
+): Form[] {
+  const mask = letterMask(width, height, 900 / height, lettering)
+  const cells: number[] = []
+  for (let row = 0; row < mask.height; row++) {
+    for (let column = 0; column < mask.width; column++) if (mask.solid(column, row) > 0.5) cells.push(row * mask.width + column)
   }
+  const cover = cells.length / (mask.width * mask.height)
+  const place = (x: number, y: number) => {
+    const letter = mask.at(x, y)
+    const wander = sin(x * 1.7 + y * 2.3) + 0.5 * sin(x * 3.9 - y * 2.7)
+    const angle = letter > 0.5 ? 0.75 : -1.25 + wander * 0.35
+    return {
+      root: [x, y, letter * 0.05] as Vec3,
+      normal: slopeOf(mask.at, x, y, 0.009, 0.95),
+      comb: [cos(angle) * 0.82, sin(angle) * 0.82, 0] as Vec3,
+      tone: letter * TONE.silk,
+      length: letter > 0.5 ? 1.12 * (word.length ?? 1) : 1,
+    }
+  }
+  return [
+    {
+      area: width * height * (1 - cover),
+      ...look,
+      width: sqrt(word.density),
+      at(u, v, random) {
+        let x = (u - 0.5) * width
+        let y = (v - 0.5) * height
+        for (let tries = 0; mask.at(x, y) > 0.5 && tries < 8; tries++) {
+          x = (random() - 0.5) * width
+          y = (random() - 0.5) * height
+        }
+        return place(x, y)
+      },
+    },
+    {
+      area: width * height * cover,
+      ...look,
+      density: word.density,
+      at(u, _v, random) {
+        const cell = cells[min(cells.length - 1, floor(u * cells.length))]
+        const x = (((cell % mask.width) + random()) / mask.width - 0.5) * width
+        const y = (0.5 - (floor(cell / mask.width) + random()) / mask.height) * height
+        return place(x, y)
+      },
+    },
+  ]
 }
 
 /** Fur letters on their own. */
@@ -261,9 +298,87 @@ export function letters(lettering: Lettering, depth: number, look: Look = {}): F
   }
 }
 
+interface Place {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** A logo as a cushion. It swells toward the middle of every stroke. A tone in `look` replaces its own colours. */
+export function mark({ box, parts }: Mark, { x: left, y: low, width, height }: Place, depth: number, look: Look = {}): Form {
+  const scale = min(width / box[0], height / box[1])
+  const pixels = 420 / max(...box)
+  const pad = 24
+  const w = Math.ceil(box[0] * pixels) + pad * 2
+  const h = Math.ceil(box[1] * pixels) + pad * 2
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const context = canvas.getContext('2d', { willReadFrequently: true })!
+  const tones = new Int8Array(w * h).fill(-1)
+  for (const [outline, tone] of parts) {
+    context.setTransform(1, 0, 0, 1, 0, 0)
+    context.clearRect(0, 0, w, h)
+    context.setTransform(pixels, 0, 0, pixels, pad, pad)
+    context.fill(new Path2D(outline))
+    const { data } = context.getImageData(0, 0, w, h)
+    for (let i = 0; i < tones.length; i++) if (data[i * 4 + 3] > 127) tones[i] = tone
+  }
+  let swell = Float32Array.from(tones, (tone) => Number(tone >= 0))
+  for (let pass = 0; pass < 2; pass++) swell = blur(blur(swell, w, h, 1, 7), w, h, w, 7)
+  const unitsPerPixel = scale / pixels
+  const lift = (i: number) => depth * sqrt(min(1, max(0, (swell[i] - 0.35) / 0.65)))
+  const cells: number[] = []
+  tones.forEach((tone, i) => tone >= 0 && cells.push(i))
+  return {
+    area: cells.length * unitsPerPixel * unitsPerPixel,
+    ...look,
+    at(u, _v, random) {
+      const i = cells[min(cells.length - 1, floor(u * cells.length))]
+      const x = ((i % w) + random() - w / 2) * unitsPerPixel
+      const y = (h / 2 - floor(i / w) - random()) * unitsPerPixel
+      const reach = 3
+      const slope = (step: number) => (lift(i + step * reach) - lift(i - step * reach)) / (2 * reach * unitsPerPixel)
+      const normal = unit([-slope(1), slope(w), 1])
+      const angle = -1.1 + 0.4 * sin(x * 5 + y * 4)
+      return {
+        root: [left + x, low + y, (look.z ?? 0) + lift(i)],
+        normal,
+        comb: along(normal, cos(angle), sin(angle), 0.85),
+        tone: look.tone ?? tones[i],
+      }
+    },
+    shadow(target) {
+      target.save()
+      target.translate(left, low)
+      target.scale(scale, -scale)
+      target.translate(-box[0] / 2, -box[1] / 2)
+      for (const [outline] of parts) target.fill(new Path2D(outline))
+      target.restore()
+    },
+  }
+}
+
+/** Averages each value with its neighbours along one direction. Safari has no canvas blur. */
+function blur(values: Float32Array, width: number, height: number, step: number, reach: number) {
+  const out = new Float32Array(values.length)
+  const [lines, count, nextLine] = step === 1 ? [height, width, width] : [width, height, 1]
+  for (let line = 0; line < lines; line++) {
+    let sum = 0
+    for (let i = -reach; i < count; i++) {
+      const start = line * nextLine
+      if (i + reach < count) sum += values[start + (i + reach) * step]
+      if (i - reach - 1 >= 0) sum -= values[start + (i - reach - 1) * step]
+      if (i >= 0) out[start + i * step] = sum / (2 * reach + 1)
+    }
+  }
+  return out
+}
+
 const PAUSE_EVERY = 2000
 
-/** The same shuffle for every shape, so strands that start near each other scatter when they morph. */
+/** An even mix, so drawing only the first strands thins every shape evenly. */
 export function shuffled(count: number) {
   const random = seeded(7)
   const order = Uint32Array.from({ length: count }, (_, i) => i)
@@ -285,22 +400,20 @@ function seeded(seed: number) {
 }
 
 /**
- * Hands every strand a place on the forms, in proportion to their area.
+ * Hands every strand a place on the forms, in proportion to their area, and returns how far apart they stand.
  * It is slow for a single frame, so it pauses often and lets the caller decide when to go on.
  */
-export function* grow(strands: Strands, shape: number, forms: Form[], length: number, order: Uint32Array): Generator<void> {
-  const random = seeded(shape + 11)
+export function* grow(coat: Coat, seed: number, forms: Form[], length: number, order: Uint32Array): Generator<void, number> {
+  const random = seeded(seed + 11)
   const place = (form: Form, index: number, u: number, v: number) => {
     const spot = form.at(u, v, random)
-    strands.set(shape, index, {
-      root: spot.root,
-      normal: spot.normal,
-      comb: spot.comb,
-      tone: spot.tone ?? form.tone ?? TONE.silk,
-      length: length * (form.length ?? 1) * (spot.length ?? 1) * (0.8 + 0.4 * random()),
-      group: form.group ?? -1,
-      width: form.width ?? 1,
-    })
+    const at = index * STRIDE
+    coat.set(spot.root, at + PART.root)
+    coat[at + PART.length] = length * (form.length ?? 1) * (spot.length ?? 1) * (0.8 + 0.4 * random())
+    coat.set(spot.normal, at + PART.normal)
+    coat[at + PART.tone] = spot.tone ?? form.tone ?? TONE.silk
+    coat.set(spot.comb, at + PART.comb)
+    coat[at + PART.group] = packGroup(form.group ?? -1, form.width ?? 1)
   }
 
   let taken = 0
@@ -328,5 +441,5 @@ export function* grow(strands: Strands, shape: number, forms: Form[], length: nu
     }
   }
 
-  strands.finish(shape, sqrt(total / free.length))
+  return sqrt(total / free.length)
 }

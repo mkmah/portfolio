@@ -1,16 +1,13 @@
 ---
 import '~/styles/home.css'
-import { getImage } from 'astro:assets'
 import cutout from '~/assets/home/manoj-cutout.webp'
-import photo from '~/assets/home/manoj.webp'
 import Dock from '~/components/dock/Dock.astro'
-import Words from '~/components/home/Words.astro'
 import Head from '~/components/base/Head.astro'
 import { SITE, SOCIAL_LINKS } from '~/config'
 import { iconOf, logoOf, type Skill } from '~/data/logos'
-import { AGENT_STOPS, CAREER_END, COMPANIES, CV_QUESTIONS, MORE_PROJECTS, ROLES, SHOWCASE, SKILLS } from '~/data/profile'
+import { CV_QUESTIONS, MORE_PROJECTS, SKILLS } from '~/data/profile'
+import { STORY } from '~/data/story'
 
-const badgePhoto = await getImage({ src: photo, format: 'webp', width: 460 })
 const email = SOCIAL_LINKS.find((link) => link.name === 'email')!.url
 const elsewhere = [
   { name: 'GitHub', icon: 'simple:github', url: 'https://github.com/mkmah' },
@@ -18,227 +15,189 @@ const elsewhere = [
   { name: 'LinkedIn', icon: 'ph:linkedin-logo-fill', color: '#0a66c2', url: 'https://linkedin.com/in/mkmah' },
   { name: 'X', icon: 'ph:x-logo-bold', url: 'https://twitter.com/mkmahx' },
 ]
-const skillCount = SKILLS.flatMap((group) => group.items).length
-const years = Array.from({ length: Math.floor(CAREER_END) - 2018 - 1 }, (_, i) => 2019 + i)
+/** The first chapter of each dock link carries its id. */
+const idOf = (i: number) => {
+  const { section } = STORY[i]
+  return i === 0 ? 'top' : section !== STORY[i - 1].section ? section : undefined
+}
+const parts = (text: string) => text.split('*')
 ---
 
 <!doctype html>
 <html lang={SITE.lang}>
   <head>
     <Head title={`${SITE.title}, Senior AI Engineer`} description={SITE.description} />
+    <script is:inline data-astro-rerun>
+      // Before the first paint, so the page never shows its plain layout on the way to the story.
+      // After a crash it stays plain once.
+      if ('WebGL2RenderingContext' in window && !sessionStorage.getItem('fur')) document.documentElement.dataset.coat = 'growing'
+      sessionStorage.removeItem('fur')
+    </script>
   </head>
   <body class="home">
-    <canvas id="coat" data-photo={cutout.src} aria-hidden="true"></canvas>
-    <main>
-      <section class="hero" id="top">
-        <div class="stage" data-stage="hero"><img class="plain-photo" src={badgePhoto.src} alt="" width="460" height="460" /></div>
-        <h1 class="sr-only">Manoj Kumar Maharana</h1>
-        <p>Senior AI engineer. I build agents end to end, from what they look up to the screen you use.</p>
-      </section>
-
-      <section class="career" id="career">
-        <h2><Words text="Eight years, two companies" /></h2>
-        <div class="stage" data-stage="career">
-          {
-            ROLES.map((role) => (
-              <button type="button" class="role">
-                <span class="sr-only">{COMPANIES[role.company].name}, </span>
-                <span class="label">{role.short}</span>
-              </button>
-            ))
-          }
-        </div>
-        <div class="years" aria-hidden="true">{years.map((year) => <span data-year={year}>{year}</span>)}</div>
-        <div class="details" aria-live="polite">
-          {
-            ROLES.map((role, i) => (
-              <article hidden={i > 0}>
-                <div>
-                  <h3>{COMPANIES[role.company].name}</h3>
-                  <p>{role.title}</p>
-                  <p class="quiet">{role.dates}</p>
-                </div>
-                <ul>
-                  {role.points.map((point) => (
-                    <li>{point}</li>
+    <main id="story" style={`--chapters:${STORY.length}`}>
+      <div class="pin">
+        <div class="wipe"></div>
+        <canvas id="coat" data-photo={cutout.src} aria-hidden="true"></canvas>
+        <h1 class="sr-only">Manoj Kumar Maharana, Senior AI Engineer</h1>
+        {
+          STORY.map(({ stage, kicker, title, text, labels, link }, i) => (
+            <section class="chapter" data-stage={stage} id={idOf(i)}>
+              <header>
+                {kicker && <p class="kicker">{kicker}</p>}
+                <h2>{title}</h2>
+                {stage === 'contact' && (
+                  <p class="write">
+                    <a class="mail" href={email}>
+                      {email.replace('mailto:', '')}
+                    </a>
+                    <span class="copied" role="status" />
+                  </p>
+                )}
+              </header>
+              {labels && (
+                <ul class="labels">
+                  {labels.map(({ name, detail }) => (
+                    <li>
+                      <b>{name}</b>
+                      {detail && <span>{detail}</span>}
+                    </li>
                   ))}
                 </ul>
-              </article>
-            ))
-          }
-        </div>
-      </section>
-
-      <section class="agent" id="agent">
-        <h2><Words text="At Newpage, a question makes five stops" /></h2>
-        <div class="stage" data-stage="agent"></div>
-        <ol>
-          {
-            AGENT_STOPS.map((stop) => (
-              <li tabindex="0">
-                <b>{stop.name}</b>
-                <span>{stop.does}</span>
-              </li>
-            ))
-          }
-        </ol>
-        <p class="left">I'm building a support agent for a global pharmaceutical client. It runs entirely on Cloudflare.</p>
-        <p class="right">I also build GenAI apps on AWS, with FastAPI, LangChain and PydanticAI on ECS, and models from Amazon Bedrock.</p>
-      </section>
-
-      <section class="pipeline" id="pipeline">
-        <div class="top">
-          <h2><Words text="At Quartic.ai, one strand is one sensor" /></h2>
-          <p>
-            These 10,000 strands stand for the factory sensors whose readings I brought to the cloud. About 864 million a day, which is one
-            reading from every strand, every second.
-          </p>
-        </div>
-        <div class="stage" data-stage="pipeline"></div>
-        <div class="bottom">
-          <div>
-            <output class="count">0</output>
-            <p class="caption">readings delivered while you watched</p>
-          </div>
-          <button type="button" class="pill solid" id="cut" aria-pressed="false">Cut the network</button>
-        </div>
-      </section>
-
-      <section class="skills" id="skills">
-        <div class="stage" data-stage="skills"></div>
-        <div>
-          <h2><Words text="What I build with" /></h2>
-          <ul class="lines">
-            {
-              SKILLS.map(({ line }, i) => (
-                <li style={`--i:${i}`}>{line.map((part, n) => (n % 2 ? <b set:html={logoOf(part as Skill) + part} /> : part))}</li>
-              ))
-            }
-          </ul>
-          <ul class="groups" id="all-skills" hidden>
-            {
-              SKILLS.map((group) => (
-                <li>
-                  <h3>{group.name}</h3>
-                  <ul>
-                    {group.items.map((item) => (
-                      <li>
-                        <Fragment set:html={logoOf(item)} />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))
-            }
-          </ul>
-          <button type="button" class="pill" aria-expanded="false" aria-controls="all-skills">See all {skillCount}</button>
-        </div>
-      </section>
-
-      <div id="projects">
-        {
-          SHOWCASE.map((project) => (
-            <section class="showcase" id={project.stage}>
-              <div class="stage" data-stage={project.stage} />
-              <h2>
-                <Words text={project.name} />
-              </h2>
-              <div class="about">
-                <p>{project.text}</p>
-                <p class="quiet">{project.tech}</p>
-                {project.link && (
-                  <a class="pill" href={project.link.href}>
-                    {project.link.label}
-                  </a>
+              )}
+              {stage === 'skills' && (
+                <div class="caps">
+                  {SKILLS.map(({ name }, n) => (
+                    <button type="button" aria-label={`All ${name} tools`} data-open="tools" data-group={n} />
+                  ))}
+                </div>
+              )}
+              <footer>
+                {stage === 'skills' && (
+                  <>
+                    <ul class="lines">
+                      {SKILLS.map(({ line }) => (
+                        <li>{line.map((part, n) => (n % 2 ? <b set:html={logoOf(part as Skill) + part} /> : part))}</li>
+                      ))}
+                    </ul>
+                    <button type="button" class="pill" data-open="tools">
+                      See all {SKILLS.flatMap(({ items }) => items).length}
+                    </button>
+                  </>
                 )}
-              </div>
+                {stage === 'pipeline' && <output>864 million</output>}
+                {text && <p class="text">{parts(text).map((part, n) => (n % 2 ? <b>{part}</b> : part))}</p>}
+                {stage === 'pipeline' && (
+                  <p class="links">
+                    <button type="button" class="pill" id="cut" aria-pressed="false">
+                      Cut the network
+                    </button>
+                  </p>
+                )}
+                {stage === 'cardwatch' && (
+                  <p class="links">
+                    <a class="pill" href={link!.href}>
+                      {link!.label}
+                    </a>
+                    <button type="button" class="pill" data-open="more">
+                      More projects
+                    </button>
+                  </p>
+                )}
+                {stage === 'contact' && (
+                  <nav class="elsewhere" aria-label="Elsewhere">
+                    {elsewhere.map(({ name, icon, color, url }) => (
+                      <a href={url} aria-label={name} title={name} style={color && `--brand:${color}`} set:html={iconOf(icon)} />
+                    ))}
+                  </nav>
+                )}
+              </footer>
             </section>
           ))
         }
-        <section class="more" id="more">
-          <div>
-            <h2><Words text="Also in the open" /></h2>
-            <ul>
-              {
-                MORE_PROJECTS.map((project) => (
-                  <li>
-                    <a href={project.href}>
-                      <b>{project.name}</b>
-                      <span>{project.text}</span>
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-          <div class="stage" data-stage="more"></div>
-        </section>
+        <button type="button" class="pill" id="motion" hidden>Tilt to play</button>
       </div>
-
-      <section class="ask" id="ask">
-        <div>
-          <h2><Words text="Ask my CV" /></h2>
-          <div class="answers" aria-live="polite">
-            <p class="quiet">Each ball is one line of my CV. Ask something and the lines that answer it puff up.</p>
-          </div>
-          <div class="questions">
-            {
-              CV_QUESTIONS.map((question) => (
-                <button type="button" class="pill">
-                  {question}
-                </button>
-              ))
-            }
-          </div>
-          <form>
-            <input aria-label="Ask my CV a question" placeholder="Ask anything about my work" autocomplete="off" />
-            <button class="send" aria-label="Ask">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"></path></svg>
-            </button>
-          </form>
-        </div>
-        <div class="stage" data-stage="ask"></div>
-      </section>
-
-      <section class="contact" id="contact">
-        <div class="stage" data-stage="contact"></div>
-        <h2 class="sr-only">Say hi</h2>
-        <div class="reach">
-          <div class="write">
-            <a class="mail" href={email}>
-              {email.replace('mailto:', '')}
-            </a>
-            <span class="copied" role="status"></span>
-          </div>
-          <nav aria-label="Elsewhere">
-            {
-              elsewhere.map((link) => (
-                <a
-                  class="pill"
-                  href={link.url}
-                  aria-label={link.name}
-                  title={link.name}
-                  style={link.color && `--brand:${link.color}`}
-                  set:html={iconOf(link.icon)}
-                />
-              ))
-            }
-          </nav>
-        </div>
-      </section>
+      {STORY.map((_, i) => <i class="stop" style={`--i:${i}`} />)}
     </main>
+
+    <dialog id="more" aria-label="More projects">
+      <button type="button" class="close" aria-label="Close" data-close></button>
+      <h2>More projects</h2>
+      <ul>
+        {
+          MORE_PROJECTS.map((project) => (
+            <li>
+              <a href={project.href}>
+                <b>{project.name}</b>
+                <span>{project.text}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </dialog>
+
+    <dialog id="tools" aria-label="Everything I build with">
+      <button type="button" class="close" aria-label="Close" data-close></button>
+      <h2>Everything I build with</h2>
+      <ul>
+        {
+          SKILLS.map(({ name, items }) => (
+            <li>
+              <h3>{name}</h3>
+              <ul>
+                {items.map((item) => (
+                  <li>
+                    <Fragment set:html={logoOf(item)} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </dialog>
+
+    <dialog id="ask" aria-label="Ask my CV">
+      <button type="button" class="close" aria-label="Close" data-close></button>
+      <h2>Ask my CV</h2>
+      <div class="answers" aria-live="polite"><p>It answers with lines from my CV, word for word.</p></div>
+      <div class="questions">
+        {
+          CV_QUESTIONS.map((question) => (
+            <button type="button" class="pill">
+              {question}
+            </button>
+          ))
+        }
+      </div>
+      <form>
+        <input aria-label="Ask my CV a question" placeholder="Ask anything about my work" autocomplete="off" />
+        <button class="send" aria-label="Ask">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"></path></svg>
+        </button>
+      </form>
+    </dialog>
+
     <Dock />
     <script>
       import { mountHome } from '~/components/home/home'
+      let story: HTMLElement | null = null
       let unmount: (() => void) | undefined
-      document.addEventListener('astro:page-load', async () => {
-        unmount?.()
-        unmount = document.getElementById('coat') ? await mountHome() : undefined
-      })
+      const mount = async () => {
+        const next = document.getElementById('story')
+        if (next === story) return
+        story = next
+        unmount = story ? await mountHome() : undefined
+      }
+      // The first visit doesn't wait for astro:page-load, which comes after every script of every other site has arrived.
+      mount()
+      document.addEventListener('astro:page-load', mount)
       document.addEventListener('astro:before-swap', () => {
         unmount?.()
         unmount = undefined
+        story = null
       })
     </script>
   </body>
