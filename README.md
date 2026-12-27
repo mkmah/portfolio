@@ -2,7 +2,7 @@
 # Portfolio
 
 ![License](https://img.shields.io/github/license/Dnzzk2/Litos?color=blue&style=flat-square)
-![Astro](https://img.shields.io/badge/Astro-v5.0-orange?style=flat-square&logo=astro)
+![Astro](https://img.shields.io/badge/Astro-v7.5-orange?style=flat-square&logo=astro)
 ![React](https://img.shields.io/badge/React-v19.0-blue?style=flat-square&logo=react)
 ![Tailwind](https://img.shields.io/badge/TailwindCSS-v4.0-38b2ac?style=flat-square&logo=tailwindcss)
 ![TypeScript](https://img.shields.io/badge/TypeScript-v5.0-blue?style=flat-square&logo=typescript)
@@ -20,7 +20,7 @@ It is expertly crafted using **Astro**, **React**, and **TailwindCSS**, leveragi
 
 ## Key Features
 
-- **Modern Architecture**: Powered by Astro 5 for blazing fast performance and React 19 for dynamic interactivity.
+- **Modern Architecture**: Powered by Astro 7 for blazing fast performance and React 19 for dynamic interactivity.
 - **Elegant Design**: A fully responsive, meticulously crafted UI using TailwindCSS 4.
 - **Rich Content Support**:
   - **Posts**: Multiple layout options (compact, cover image) with extensive markdown support.
