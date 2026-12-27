@@ -1,25 +1,15 @@
+// Runs before the first paint, so the page never flashes the wrong theme.
+// The theme follows the system until someone picks one with the button in the dock.
 ;(function () {
-  const STORAGE_KEY = 'theme'
-
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)')
-  const root = document.documentElement
-
-  function applyTheme(theme) {
-    const isDark = theme === 'dark' || (theme === 'system' && prefersDark.matches)
-
-    root.classList.toggle('dark', isDark)
+  const apply = () => {
+    const picked = localStorage.getItem('theme')
+    const dark = picked === 'dark' || (picked !== 'light' && prefersDark.matches)
+    document.documentElement.classList.toggle('dark', dark)
   }
 
-  const savedTheme = localStorage.getItem(STORAGE_KEY) || 'system'
-  applyTheme(savedTheme)
-
-  prefersDark.addEventListener('change', () => {
-    if (localStorage.getItem(STORAGE_KEY) === 'system') {
-      applyTheme('system')
-    }
-  })
-
-  document.addEventListener('astro:after-swap', () => {
-    applyTheme(localStorage.getItem(STORAGE_KEY) || 'system')
-  })
+  apply()
+  prefersDark.addEventListener('change', apply)
+  document.addEventListener('theme-picked', apply)
+  document.addEventListener('astro:after-swap', apply)
 })()

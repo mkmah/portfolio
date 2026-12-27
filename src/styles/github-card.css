@@ -9,7 +9,7 @@
   padding: 1rem;
   border: 1px solid hsl(var(--border));
   border-radius: 4px;
-  background: hsl(var(--background));
+  background: var(--page);
   text-decoration: none;
   color: inherit;
   transition: all 0.2s ease;
@@ -59,14 +59,14 @@
 .gc-user {
   font-weight: 500;
   font-size: 1rem;
-  color: hsl(var(--muted-foreground));
+  color: var(--quiet);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .gc-divider {
-  color: hsl(var(--muted-foreground) / 0.6);
+  color: color-mix(in srgb, var(--quiet) 60%, transparent);
   font-weight: 300;
   font-size: 1rem;
   flex-shrink: 0;
@@ -82,7 +82,7 @@
 
 .github-logo {
   flex-shrink: 0;
-  color: hsl(var(--muted-foreground));
+  color: var(--quiet);
   display: flex;
   align-items: center;
 }
@@ -94,7 +94,7 @@
 
 /* Description */
 .gc-description {
-  color: hsl(var(--muted-foreground));
+  color: var(--quiet);
   font-size: 0.9375rem;
   line-height: 1.5;
   margin-bottom: 0.75rem;
@@ -107,7 +107,7 @@
   align-items: center;
   gap: 1rem;
   font-size: 0.8125rem;
-  color: hsl(var(--muted-foreground));
+  color: var(--quiet);
   flex-wrap: wrap;
 }
 

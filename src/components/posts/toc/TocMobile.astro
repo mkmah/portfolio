@@ -33,10 +33,10 @@ const getRelativeIndentClass = (depth: number) => {
 
 {
   hasHeadings && (
-    <div id="mobile-toc-container" class="xl:hidden sticky top-0 z-30">
+    <div id="mobile-toc-container" class="xl:hidden sticky top-3 z-30 mt-3 mx-4 sm:mx-8">
       <div class="relative">
         <button
-          class="flex w-full cursor-pointer items-center justify-between relative md:bg-transparent bg-background/95 backdrop-blur-sm border-b border-border/60 px-6 sm:px-8 py-3 select-none"
+          class="flex w-full cursor-pointer items-center justify-between relative rounded-full bg-card shadow-lg shadow-black/10 px-5 py-3 select-none"
           data-toc-toggle
         >
           <div class="flex gap-4 items-center min-w-0 flex-1">
@@ -51,16 +51,16 @@ const getRelativeIndentClass = (depth: number) => {
         </button>
 
         <div
-          class="md:bg-transparent bg-background/98 backdrop-blur-sm border-b border-border/30 overflow-hidden max-h-0 transition-[max-height] duration-300 ease-in-out"
+          class="translate-y-2 rounded-3xl bg-card shadow-lg shadow-black/10 overflow-hidden max-h-0 transition-[max-height] duration-300 ease-in-out"
           data-toc-content
         >
           <div class="relative">
             <div
-              class="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-background/98 to-transparent pointer-events-none z-10 opacity-0 transition-opacity duration-200"
+              class="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-card to-transparent pointer-events-none z-10 opacity-0 transition-opacity duration-200"
               data-fade-top
             />
             <div
-              class="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-background/98 to-transparent pointer-events-none z-10 opacity-0 transition-opacity duration-200"
+              class="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-card to-transparent pointer-events-none z-10 opacity-0 transition-opacity duration-200"
               data-fade-bottom
             />
 

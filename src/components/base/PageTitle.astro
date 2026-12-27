@@ -1,15 +1,13 @@
 ---
 interface Props {
   title: string
-  introduce: string
+  introduce?: string
 }
 
 const { title, introduce } = Astro.props
 ---
 
-<h1 class="tracking-tight text-4xl sm:text-5xl bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent pb-1.5">
-  {title}
-</h1>
-<div class="pro text-muted-foreground">
-  <p class="mt-2">{introduce}</p>
+<div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-4 pb-[clamp(32px,6vh,64px)]">
+  <h1 class="text-[clamp(56px,9vw,150px)] leading-[0.9] tracking-[-0.06em]">{title}</h1>
+  <slot>{introduce && <p class="max-w-[22em] text-[clamp(18px,1.5vw,23px)] leading-snug text-muted-foreground">{introduce}</p>}</slot>
 </div>

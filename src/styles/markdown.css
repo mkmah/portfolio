@@ -5,23 +5,23 @@
 /* ===== CSS自定义属性 (现代化设计) ===== */
 :root {
   /* 颜色系统 - 使用 light-dark() 函数 */
-  --color-text-primary: light-dark(#0a0a0a, #d5d5d6);
-  --color-text-secondary: light-dark(#52525b, #a1a1aa);
-  --color-text-muted: light-dark(#6b7280, #9ca3af);
-  --color-heading: light-dark(#0a0a0a, #d5d5d6);
-  --color-link: light-dark(#0a0a0a, #e5e7eb);
-  --color-link-hover: light-dark(#1f2937, #f3f4f6);
-  --color-anchor: light-dark(#6366f1, #818cf8);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: color-mix(in srgb, var(--ink) 86%, var(--page));
+  --color-text-muted: var(--quiet);
+  --color-heading: var(--ink);
+  --color-link: var(--ink);
+  --color-link-hover: var(--spark);
+  --color-anchor: var(--spark);
 
   /* 背景颜色 */
-  --color-bg-inline-code: light-dark(#f1f3f5, #1e1e20);
-  --color-text-inline-code: light-dark(#3b4252, #c9d1d9);
+  --color-bg-inline-code: color-mix(in srgb, var(--ink) 9%, transparent);
+  --color-text-inline-code: var(--ink);
   --color-bg-polaroid: #ffffff;
 
   /* 边框颜色 */
-  --color-border-light: light-dark(#e9edf2, #2b2b30);
+  --color-border-light: hsl(var(--border));
   --color-border-medium: light-dark(#555, #555);
-  --color-border-blockquote: light-dark(#e6ebf2, #3a3a40);
+  --color-border-blockquote: hsl(var(--border));
 
   /* 阴影 */
   --shadow-polaroid: 0 5px 15px rgb(0 0 0 / 0.15);
@@ -52,8 +52,9 @@
 /* ===== 基础样式重置 ===== */
 .markdown {
   color: var(--color-text-secondary);
-  font-size: 1rem;
-  line-height: 1.75;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  letter-spacing: -0.008em;
 
   /* 现代文本换行 */
   & :is(p, li, blockquote) {
@@ -75,6 +76,7 @@
     color: var(--color-heading);
     font-family: var(--font-sans);
     font-weight: 600;
+    letter-spacing: -0.035em;
     scroll-margin-top: 6rem;
 
     /* 统一的标题锚点样式 */
@@ -90,8 +92,8 @@
   }
 
   & h2 {
-    font-size: clamp(1.375em, 3vw, 1.5em);
-    margin-block: 1.5em 0.75em;
+    font-size: clamp(1.5em, 3vw, 1.8em);
+    margin-block: 1.9em 0.7em;
     line-height: 1.3333333;
   }
 

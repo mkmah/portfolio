@@ -1,0 +1,41 @@
+/* Shared by the home page, the blog and the dock. */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/GeistVF.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Outfit';
+  src: url('/fonts/Outfit-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --pad: clamp(20px, 4vw, 64px);
+  --page: #ebecf0;
+  --raised: #ffffff;
+  --ink: #111114;
+  --quiet: #5d5f69;
+  --spark: #c4320f;
+}
+.dark {
+  color-scheme: dark;
+  --page: #17332a;
+  --raised: #24483c;
+  --ink: #f6f4ef;
+  --quiet: #a9c2b6;
+  --spark: #ff8a52;
+}
+
+/* The theme button reveals the new theme in a circle, so nothing else may animate meanwhile. */
+html.switching-theme * {
+  transition: none !important;
+}
+html.switching-theme::view-transition-old(root),
+html.switching-theme::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

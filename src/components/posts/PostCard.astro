@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets'
+import { render, type CollectionEntry } from 'astro:content'
+import silk from '~/assets/covers/silk.webp'
+import violet from '~/assets/covers/violet.webp'
+import { formatDate } from '~/lib/utils'
+
+interface Props {
+  post: CollectionEntry<'posts'>
+  /** The newest post gets the whole width. */
+  lead?: boolean
+}
+
+const { post, lead = false } = Astro.props
+const { title, description, pubDate, tags = [], cover, draft } = post.data
+const { remarkPluginFrontmatter } = await render(post)
+
+// Posts without a picture get a piece of the site's fur, always the same one.
+const furs = [silk, violet]
+const picture = cover ?? furs[post.id.length % furs.length]
+---
+
+<a href={`/posts/${post.id}`} class:list={['card', { lead }]}>
+  <Image src={picture} alt="" widths={[600, 1200]} sizes={lead ? '(max-width: 860px) 100vw, 55vw' : '(max-width: 860px) 100vw, 45vw'} />
+  <div>
+    <p class="facts">
+      {draft && <span class="draft">Draft</span>}
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      <span>{remarkPluginFrontmatter.minutesRead} min read</span>
+    </p>
+    <h2>{title}</h2>
+    <p class="description">{description}</p>
+    <p class="tags">{tags.join(', ')}</p>
+  </div>
+</a>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    color: var(--ink);
+  }
+  .card :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 28px;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .card:hover :global(img) {
+    transform: scale(1.015) rotate(-0.4deg);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    color: var(--quiet);
+    font-size: 16px;
+  }
+  .draft {
+    color: var(--spark);
+    font-weight: 600;
+  }
+  h2 {
+    margin-top: 10px;
+    font-size: clamp(24px, 2.1vw, 34px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .description {
+    margin-top: 12px;
+    max-width: 36em;
+    color: color-mix(in srgb, var(--ink) 80%, var(--page));
+    font-size: 18px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .tags {
+    margin-top: 14px;
+    color: var(--quiet);
+    font-size: 16px;
+  }
+  @media (min-width: 861px) {
+    .lead {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: clamp(28px, 4vw, 72px);
+      align-items: center;
+    }
+    .lead h2 {
+      font-size: clamp(32px, 3.5vw, 60px);
+      line-height: 1.02;
+      letter-spacing: -0.05em;
+    }
+    .lead .description {
+      font-size: clamp(18px, 1.4vw, 22px);
+    }
+  }
+</style>

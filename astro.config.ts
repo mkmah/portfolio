@@ -11,6 +11,7 @@ import { SITE } from './src/config'
 export default defineConfig({
   site: SITE.website,
   base: SITE.base,
+  redirects: { '/projects': '/#projects' },
   prefetch: {
     prefetchAll: true,
     defaultStrategy: 'viewport',

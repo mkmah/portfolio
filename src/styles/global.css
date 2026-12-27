@@ -1,5 +1,6 @@
 /* ===== 导入依赖 ===== */
 @import 'tailwindcss';
+@import './tokens.css';
 @plugin "@tailwindcss/typography";
 @plugin "@iconify/tailwind4";
 
@@ -9,21 +10,22 @@
 /* ===== 主题变量 ===== */
 @theme {
   /* 字体系统 */
-  --font-serif: var(--font-lexend);
+  --font-serif: var(--font-sans);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
 
   /* 颜色系统 */
   --color-border: hsl(var(--border));
   --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-background: var(--page);
+  --color-card: var(--raised);
+  --color-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--page);
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-foreground: var(--quiet);
   --color-tag-bg: hsl(var(--tag-bg));
   --color-tag-bg-hover: hsl(var(--tag-bg-hover));
   --color-tag-border: hsl(var(--tag-border));
@@ -34,28 +36,6 @@
 
 /* ===== 字体配置 ===== */
 @layer base {
-  /* 数字字体 */
-  @font-face {
-    font-family: 'Numbers';
-    src: url('/fonts/GeistVF.woff2') format('woff2');
-    font-display: swap;
-  }
-
-  /* 破折号字体 */
-  @font-face {
-    font-family: 'CJKEmDash';
-    unicode-range: U+2014, U+2E3A-2E3B;
-    src: url('/fonts/ZhudouSansVF-subset.woff2') format('woff2');
-    font-display: swap;
-  }
-
-  /* 标题字体 */
-  @font-face {
-    font-family: 'Lexend';
-    src: url('/fonts/Lexend-VariableFont_wght.woff2') format('woff2');
-    font-display: swap;
-  }
-
   /* 等宽字体 */
   @font-face {
     font-family: 'GeistMono';
@@ -68,37 +48,27 @@
 @layer base {
   :root {
     /* 字体族 */
-    --font-lexend: 'Lexend', 'CJKEmDash', 'Numbers', 'ShangguSansSC-VF', ui-sans-serif, system-ui, sans-serif;
-    --font-sans: 'CJKEmDash', 'Numbers', 'ShangguSansSC-VF', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Geist', 'ShangguSansSC-VF', ui-sans-serif, system-ui, sans-serif;
     --font-geist-mono: 'GeistMono', 'Input Mono', 'Fira Code', 'ShangguSansSC-VF', monospace;
 
-    /* 基础色调 */
-    --background: 255 100% 100%;
-    --foreground: 225 15% 12%;
-
     /* 交互状态 */
-    --accent: 220 25% 94%;
-    --accent-foreground: 225 15% 12%;
-
-    /* 主要强调色 */
-    --primary: 225 15% 12%;
-    --primary-foreground: 220 30% 98%;
+    --accent: 228 13% 88%;
+    --accent-foreground: 240 8% 7%;
 
     /* 弱化元素 */
-    --muted: 220 25% 92%;
-    --muted-foreground: 225 10% 40%;
-    --border: 220 20% 90%;
-    --ring: 225 15% 12%;
+    --muted: 228 13% 89%;
+    --border: 228 11% 84%;
+    --ring: 240 8% 7%;
 
     /* 标签系统 */
-    --tag-bg: 220 25% 96%;
-    --tag-bg-hover: 220 25% 85%;
-    --tag-border: 220 25% 90%;
-    --tag-text: 225 15% 35%;
+    --tag-bg: 0 0% 100%;
+    --tag-bg-hover: 228 13% 86%;
+    --tag-border: 228 11% 87%;
+    --tag-text: 230 6% 32%;
 
     /* 滚动条 */
-    --scrollbar: 220 20% 80%;
-    --scrollbar-bg: 220 25% 95%;
+    --scrollbar: 228 8% 74%;
+    --scrollbar-bg: 228 14% 93%;
 
     /* 布局宽度变量 */
     --layout-width: 48rem;
@@ -119,22 +89,17 @@
 
   /* 暗色模式变量 */
   .dark {
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
-    --accent: 240 3.7% 15.9%;
+    --accent: 160 32% 22%;
     --accent-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --border: 240 3.7% 15.9%;
+    --muted: 160 32% 24%;
+    --border: 160 32% 29%;
     --ring: 240 4.9% 83.9%;
-    --tag-bg: 240 20% 13%;
-    --tag-bg-hover: 240 20% 25%;
-    --tag-border: 240 20% 20%;
-    --tag-text: 240 15% 85%;
-    --scrollbar: 240 10% 30%;
-    --scrollbar-bg: 240 10% 15%;
+    --tag-bg: 160 32% 23%;
+    --tag-bg-hover: 160 32% 32%;
+    --tag-border: 160 32% 31%;
+    --tag-text: 160 32% 82%;
+    --scrollbar: 160 32% 38%;
+    --scrollbar-bg: 160 32% 15%;
   }
 }
 
@@ -165,7 +130,7 @@
   h4,
   h5,
   h6 {
-    @apply font-serif font-medium;
+    @apply font-serif font-semibold;
   }
 
   /* 链接样式 */
@@ -208,14 +173,6 @@
   }
   .animation-delay-200 {
     animation-delay: 200ms;
-  }
-
-  /* 主题切换动画 */
-  html.disable-transition,
-  html.disable-transition * {
-    transition: none !important;
-    view-transition-name: none !important;
-    --astro-view-transition: none !important;
   }
 }
 
@@ -325,7 +282,7 @@ input[type='search']::-moz-search-cancel-button {
 .search-results-title {
   font-size: 1rem;
   font-weight: 600;
-  color: hsl(var(--foreground));
+  color: var(--ink);
   margin-bottom: 0.375rem;
   display: -webkit-box;
   line-clamp: 1;
@@ -335,7 +292,7 @@ input[type='search']::-moz-search-cancel-button {
 }
 
 .search-results-item:hover .search-results-title {
-  color: hsl(var(--primary));
+  color: var(--ink);
 }
 
 .search-results-item.sub-result .search-results-title {
@@ -345,7 +302,7 @@ input[type='search']::-moz-search-cancel-button {
 
 .search-results-excerpt {
   font-size: 0.875rem;
-  color: hsl(var(--muted-foreground));
+  color: var(--quiet);
   line-height: 1.6;
   display: -webkit-box;
   line-clamp: 2;

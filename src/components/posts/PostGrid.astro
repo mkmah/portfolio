@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import PostCard from './PostCard.astro'
+
+interface Props {
+  posts: CollectionEntry<'posts'>[]
+}
+
+const [newest, ...older] = Astro.props.posts
+---
+
+<div class="fade-up">
+  {newest ? <PostCard post={newest} lead /> : <p class="text-xl text-muted-foreground">The first post is on its way.</p>}
+  {
+    older.length > 0 && (
+      <div class="mt-[clamp(48px,8vh,96px)] grid gap-x-[clamp(24px,4vw,72px)] gap-y-14 md:grid-cols-2">
+        {older.map((post) => (
+          <PostCard {post} />
+        ))}
+      </div>
+    )
+  }
+</div>

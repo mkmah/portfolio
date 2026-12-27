@@ -1,103 +1,225 @@
 ---
-import { SITE, SKILLSSHOWCASE_CONFIG, SOCIAL_LINKS, EXPERIENCE_CONFIG } from '~/config.ts'
-import { GITHUB_CONFIG, POSTS_CONFIG } from '~/config.ts'
-import Layout from '~/layouts/Layout.astro'
-import SectionDivider from '~/components/base/SectionDivider.astro'
-import GithubContributions from '~/components/base/GithubContributions.tsx'
-import SocialLink from '~/components/base/SocialLink.astro'
-import List from '~/components/posts/card/List.astro'
-import SkillsShowcase from '~/components/base/SkillsShowcase.astro'
-import Experience from '~/components/base/Experience.astro'
-import { getNumPosts, getPinnedPosts } from '~/lib/data'
+import '~/styles/home.css'
+import { getImage } from 'astro:assets'
+import photo from '~/assets/home/manoj.webp'
+import Dock from '~/components/dock/Dock.astro'
+import Words from '~/components/home/Words.astro'
+import Head from '~/components/base/Head.astro'
+import { SITE, SOCIAL_LINKS } from '~/config'
+import { logoOf } from '~/data/logos'
+import { AGENT_STOPS, CAREER_END, COMPANIES, CV_QUESTIONS, MORE_PROJECTS, ROLES, SHOWCASE, SKILLS } from '~/data/profile'
 
-const { ENABLED, GITHUB_USERNAME, TOOLTIP_ENABLED } = GITHUB_CONFIG
-const { size, type } = POSTS_CONFIG.homePageConfig
-const { SKILLS_ENABLED, SKILLS_DATA } = SKILLSSHOWCASE_CONFIG
-
-let showPosts = []
-const pinnedPosts = await getPinnedPosts()
-const hasPinnedPosts = pinnedPosts.length > 0
-if (hasPinnedPosts) {
-  showPosts = pinnedPosts
-} else {
-  showPosts = await getNumPosts(size)
-}
+const badgePhoto = await getImage({ src: photo, format: 'webp', width: 460 })
+const email = SOCIAL_LINKS.find((link) => link.name === 'email')!.url
+const elsewhere = [
+  { name: 'GitHub', url: 'https://github.com/mkmah' },
+  { name: 'LinkedIn', url: 'https://linkedin.com/in/mkmah' },
+  { name: 'X', url: 'https://twitter.com/mkmahx' },
+  { name: 'Blog', url: '/posts' },
+]
+const years = Array.from({ length: Math.floor(CAREER_END) - 2018 - 1 }, (_, i) => 2019 + i)
 ---
 
-<Layout title="Readme" description={SITE.description}>
-  <div class="relative z-[1]">
-    <div class="fade-up">
-      <div class="py-8 pb-10 px-6 sm:px-8">
-        <h1 class="flex flex-col gap-2">
-          <span class="text-4xl sm:text-5xl tracking-tight"> {SITE.title} </span>
-          <span class="text-muted-foreground font-light text-xl sm:text-2xl block tracking-wide text-balance"> Software Engineer </span>
-        </h1>
-        <div class="pro text-muted-foreground text-pretty">
-          <p>
-            Senior Full-Stack Engineer with 7+ years building enterprise-grade distributed systems and AI-powered solutions for Industry 4.0 clients. Expert in architecting microservices using Golang, Python, and ReactJS, with expertise in LLM integration, agentic AI systems, and RAG pipelines.
-          </p>
-        </div>
-        <div class="mt-6 flex gap-6">
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <Head title={`${SITE.title}, Senior AI Engineer`} description={SITE.description} />
+  </head>
+  <body class="home">
+    <canvas id="coat" data-photo={badgePhoto.src} aria-hidden="true"></canvas>
+    <main>
+      <section class="hero" id="top">
+        <div class="stage" data-stage="hero"><img class="plain-photo" src={badgePhoto.src} alt="" width="460" height="460" /></div>
+        <h1 class="sr-only">Manoj Kumar Maharana</h1>
+        <p>Senior AI engineer. I build agents end to end, from what they look up to the screen you use.</p>
+      </section>
+
+      <section class="career" id="career">
+        <h2><Words text="Eight years, two companies" /></h2>
+        <div class="stage" data-stage="career">
           {
-            SOCIAL_LINKS.map((item) => {
-              return (
-                <SocialLink href={item.url} icon={item.icon} aria-label={`Link of ${item.name}`} count={item.count} label="followers" />
-              )
-            })
+            ROLES.map((role) => (
+              <button type="button" class="role">
+                <span class="sr-only">{COMPANIES[role.company].name}, </span>
+                <span class="label">{role.short}</span>
+              </button>
+            ))
           }
         </div>
+        <div class="years" aria-hidden="true">{years.map((year) => <span data-year={year}>{year}</span>)}</div>
+        <div class="details" aria-live="polite">
+          {
+            ROLES.map((role, i) => (
+              <article hidden={i > 0}>
+                <div>
+                  <h3>{COMPANIES[role.company].name}</h3>
+                  <p>{role.title}</p>
+                  <p class="quiet">{role.dates}</p>
+                </div>
+                <ul>
+                  {role.points.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="agent" id="agent">
+        <h2><Words text="At Newpage, a question makes five stops" /></h2>
+        <div class="stage" data-stage="agent"></div>
+        <ol>
+          {
+            AGENT_STOPS.map((stop) => (
+              <li tabindex="0">
+                <b>{stop.name}</b>
+                <span>{stop.does}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="left">I'm building a support agent for a global pharmaceutical client. It runs entirely on Cloudflare.</p>
+        <p class="right">I also build GenAI apps on AWS, with FastAPI, LangChain and PydanticAI on ECS, and models from Amazon Bedrock.</p>
+      </section>
+
+      <section class="pipeline" id="pipeline">
+        <div class="top">
+          <h2><Words text="At Quartic.ai, one strand is one sensor" /></h2>
+          <p>
+            These 10,000 strands stand for the factory sensors whose readings I brought to the cloud. About 864 million a day, which is one
+            reading from every strand, every second.
+          </p>
+        </div>
+        <div class="stage" data-stage="pipeline"></div>
+        <div class="bottom">
+          <div>
+            <output class="count">0</output>
+            <p class="caption">readings delivered while you watched</p>
+          </div>
+          <button type="button" class="pill solid" id="cut" aria-pressed="false">Cut the network</button>
+        </div>
+      </section>
+
+      <section class="skills" id="skills">
+        <div class="stage" data-stage="skills"></div>
+        <div>
+          <h2><Words text="What I build with" /></h2>
+          <ul class="groups">
+            {
+              SKILLS.map((group) => (
+                <li tabindex="0">
+                  <h3>{group.name}</h3>
+                  <ul>
+                    {group.items.map((item) => (
+                      <li>
+                        <Fragment set:html={logoOf(item)} />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <div id="projects">
+        {
+          SHOWCASE.map((project) => (
+            <section class="showcase" id={project.stage}>
+              <div class="stage" data-stage={project.stage} />
+              <h2>
+                <Words text={project.name} />
+              </h2>
+              <div class="about">
+                <p>{project.text}</p>
+                <p class="quiet">{project.tech}</p>
+                {project.link && (
+                  <a class="pill" href={project.link.href}>
+                    {project.link.label}
+                  </a>
+                )}
+              </div>
+            </section>
+          ))
+        }
+        <section class="more" id="more">
+          <div>
+            <h2><Words text="Also in the open" /></h2>
+            <ul>
+              {
+                MORE_PROJECTS.map((project) => (
+                  <li>
+                    <a href={project.href}>
+                      <b>{project.name}</b>
+                      <span>{project.text}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="stage" data-stage="more"></div>
+        </section>
       </div>
-      {
-        ENABLED && (
-          <>
-            <SectionDivider />
-            <div class="py-8 pb-10 px-6 max-md:px-6">
-              <div class="px-2 max-md:px-0">
-                <h2 class="text-2xl sm:text-3xl">Spotlight</h2>
-                <p class="text-muted-foreground mb-6 mt-1">Most recent contributions.</p>
-              </div>
-              <GithubContributions username={GITHUB_USERNAME} tooltipEnabled={TOOLTIP_ENABLED} client:load transition:animate="none" />
-            </div>
-          </>
-        )
-      }
-      {
-        SKILLS_ENABLED && SKILLS_DATA.length > 0 && (
-          <>
-            <SectionDivider />
-            <div class="py-8 pb-10 px-6 max-md:px-6">
-              <div class="px-2 max-md:px-0">
-                <h2 class="text-2xl sm:text-3xl tracking-tight">Skills</h2>
-                <p class="text-muted-foreground mb-6 mt-1">Here are some skills I have used:</p>
-              </div>
-              <SkillsShowcase skillsData={SKILLS_DATA} />
-            </div>
-          </>
-        )
-      }
-      {
-        EXPERIENCE_CONFIG.items.length > 0 && (
-          <>
-            <SectionDivider />
-            <div class="py-8 pb-0">
-              <div class="px-6 sm:px-8">
-                <h2 class="text-2xl sm:text-3xl tracking-tight">{EXPERIENCE_CONFIG.title}</h2>
-                <p class="text-muted-foreground mb-6 mt-1">{EXPERIENCE_CONFIG.subtitle}</p>
-              </div>
-              <Experience experienceData={EXPERIENCE_CONFIG.items} />
-            </div>
-          </>
-        )
-      }
-      <!-- <SectionDivider />
-      <div class="py-8 pb-10 px-6 sm:px-8">
-        <h2 class="text-2xl sm:text-3xl tracking-tight">Posts</h2>
-        <p class="text-muted-foreground mb-6 mt-1">
-          {hasPinnedPosts ? `Pinned` : 'Recent'}
-          {showPosts.length} posts, worth a look.
-        </p>
-        <List posts={showPosts} {type} coverLayout={POSTS_CONFIG.homePageConfig?.coverLayout} />
-      </div> -->
-    </div>
-  </div>
-</Layout>
+
+      <section class="ask" id="ask">
+        <div>
+          <h2><Words text="Ask my CV" /></h2>
+          <div class="answers" aria-live="polite">
+            <p class="quiet">Each ball is one line of my CV. Ask something and the lines that answer it puff up.</p>
+          </div>
+          <div class="questions">
+            {
+              CV_QUESTIONS.map((question) => (
+                <button type="button" class="pill">
+                  {question}
+                </button>
+              ))
+            }
+          </div>
+          <form>
+            <input aria-label="Ask my CV a question" placeholder="Ask anything about my work" autocomplete="off" />
+            <button class="send" aria-label="Ask">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"></path></svg>
+            </button>
+          </form>
+        </div>
+        <div class="stage" data-stage="ask"></div>
+      </section>
+
+      <section class="contact" id="contact">
+        <div class="stage" data-stage="contact"></div>
+        <h2 class="sr-only">Say hi</h2>
+        <div class="reach">
+          <a class="mail" href={email}>{email.replace('mailto:', '')}</a>
+          <nav aria-label="Elsewhere">
+            {
+              elsewhere.map((link) => (
+                <a class="pill" href={link.url}>
+                  {link.name}
+                </a>
+              ))
+            }
+          </nav>
+        </div>
+      </section>
+    </main>
+    <Dock />
+    <script>
+      import { mountHome } from '~/components/home/home'
+      let unmount: (() => void) | undefined
+      document.addEventListener('astro:page-load', async () => {
+        unmount?.()
+        unmount = document.getElementById('coat') ? await mountHome() : undefined
+      })
+      document.addEventListener('astro:before-swap', () => {
+        unmount?.()
+        unmount = undefined
+      })
+    </script>
+  </body>
+</html>

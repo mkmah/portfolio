@@ -1,0 +1,165 @@
+---
+/** The site's only navigation. A furry marker slides to the chapter you are in. */
+const LINKS = [
+  { label: 'Work', href: '/#career', section: 'career' },
+  { label: 'Skills', href: '/#skills', section: 'skills' },
+  { label: 'Projects', href: '/#projects', section: 'projects' },
+  { label: 'Ask', href: '/#ask', section: 'ask' },
+  { label: 'Blog', href: '/posts', section: 'blog' },
+  { label: 'Contact', href: '/#contact', section: 'contact' },
+]
+const onBlog = Astro.url.pathname !== '/'
+---
+
+<nav class="dock" aria-label="Main">
+  <canvas aria-hidden="true"></canvas>
+  {
+    LINKS.map(({ label, href, section }) => (
+      <a href={href} data-section={section} aria-current={onBlog && section === 'blog' ? 'page' : undefined}>
+        {label}
+      </a>
+    ))
+  }
+  <button type="button" aria-label="Switch between light and dark" title="Switch theme">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <mask id="moon"><rect width="24" height="24" fill="#fff"></rect><circle class="bite" cx="17" cy="7" r="7.5"></circle></mask>
+      <circle class="disc" cx="12" cy="12" r="9" mask="url(#moon)"></circle>
+      <path
+        class="rays"
+        d="M12 1.6v2.6M12 19.8v2.6M1.6 12h2.6M19.8 12h2.6M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"></path>
+    </svg>
+  </button>
+</nav>
+
+<script>
+  import { mountDock } from './dock'
+  let unmount: (() => void) | undefined
+  document.addEventListener('astro:page-load', () => {
+    unmount?.()
+    unmount = mountDock(document.querySelector('.dock')!)
+  })
+</script>
+
+<style>
+  .dock {
+    position: fixed;
+    z-index: 50;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    display: flex;
+    padding: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--page) 62%, transparent);
+    backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent),
+      0 14px 40px -10px rgb(0 0 0 / 0.3);
+    animation: arrive 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) backwards 0.5s;
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(90px);
+    }
+  }
+  canvas {
+    position: absolute;
+    inset: -14px;
+    width: calc(100% + 28px);
+    height: calc(100% + 28px);
+    pointer-events: none;
+  }
+  a {
+    position: relative;
+    padding: 9px 17px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+    line-height: 22px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  a:hover {
+    color: var(--ink);
+  }
+  a:not([aria-current]) {
+    color: var(--quiet);
+  }
+  a:not([aria-current]):hover {
+    color: var(--ink);
+  }
+  a[aria-current] {
+    color: var(--page);
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    margin-left: 5px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.25s;
+  }
+  button:hover {
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+  svg {
+    width: 21px;
+    height: 21px;
+    fill: currentColor;
+  }
+  .disc,
+  .bite,
+  .rays {
+    transform-origin: center;
+    transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .rays {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    transform: scale(0) rotate(-60deg);
+  }
+  /* The button shows the theme you would switch to. */
+  :global(.dark) .disc {
+    transform: scale(0.55);
+  }
+  :global(.dark) .bite {
+    transform: translate(14px, -14px);
+  }
+  :global(.dark) .rays {
+    transform: none;
+  }
+  .dock[data-plain] canvas {
+    display: none;
+  }
+  .dock[data-plain] a[aria-current] {
+    background: var(--ink);
+  }
+  :is(a, button):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+  @media (max-width: 480px) {
+    a {
+      padding: 9px clamp(5px, 1.9vw, 8px);
+      font-size: clamp(12.5px, 3.5vw, 14px);
+    }
+    button {
+      width: 38px;
+      margin-left: 3px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dock {
+      animation: none;
+    }
+  }
+</style>
