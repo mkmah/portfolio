@@ -1,11 +1,7 @@
 import { visit } from 'unist-util-visit'
 import type { RemarkPlugin } from '@astrojs/markdown-remark'
 
-/**
- * Remark plugin to transform GitHub directive into GitHub card component
- * Usage: ::github{repo="owner/repo"}
- */
-export const remarkGithubCard: RemarkPlugin = () => {
+const remarkGithubCard: RemarkPlugin = () => {
   return (tree: any) => {
     visit(tree, (node: any) => {
       if (node.type === 'textDirective' || node.type === 'leafDirective') {
@@ -14,7 +10,6 @@ export const remarkGithubCard: RemarkPlugin = () => {
           const attributes = node.attributes || {}
           const repo = attributes.repo
 
-          // Validation: must be leaf type (no children)
           if (Array.isArray(node.children) && node.children.length !== 0) {
             data.hName = 'div'
             data.hProperties = { class: 'github-card-error' }
@@ -27,7 +22,6 @@ export const remarkGithubCard: RemarkPlugin = () => {
             return
           }
 
-          // Validation: repo must exist and contain "/"
           if (!repo || !repo.includes('/')) {
             data.hName = 'div'
             data.hProperties = { class: 'github-card-error' }
@@ -43,13 +37,11 @@ export const remarkGithubCard: RemarkPlugin = () => {
           const cardUuid = `GC${Math.random().toString(36).slice(-6)}`
           const [owner, repoName] = repo.split('/')
 
-          // Create HAST structure
           data.hName = 'div'
           data.hProperties = {
             class: 'github-card-wrapper',
           }
 
-          // Build the card structure
           node.children = [
             {
               type: 'html',
@@ -106,13 +98,11 @@ export const remarkGithubCard: RemarkPlugin = () => {
       return response.json();
     })
     .then(data => {
-      // Update description
       const desc = document.getElementById('${cardUuid}-description');
       if (desc) {
         desc.innerText = data.description?.replace(/:[a-zA-Z0-9_]+:/g, '') || "No description available";
       }
 
-      // Update stars
       const stars = document.getElementById('${cardUuid}-stars');
       if (stars) {
         const span = stars.querySelector('span');
@@ -124,7 +114,6 @@ export const remarkGithubCard: RemarkPlugin = () => {
         }
       }
 
-      // Update forks
       const forks = document.getElementById('${cardUuid}-forks');
       if (forks) {
         const span = forks.querySelector('span');
@@ -136,7 +125,6 @@ export const remarkGithubCard: RemarkPlugin = () => {
         }
       }
 
-      // Update license
       const license = document.getElementById('${cardUuid}-license');
       if (license) {
         const span = license.querySelector('span');
@@ -145,14 +133,12 @@ export const remarkGithubCard: RemarkPlugin = () => {
         }
       }
 
-      // Update avatar
       const avatar = document.getElementById('${cardUuid}-avatar');
       if (avatar && data.owner?.avatar_url) {
         avatar.style.backgroundImage = \`url(\${data.owner.avatar_url})\`;
         avatar.style.backgroundColor = 'transparent';
       }
 
-      // Remove loading state
       card.classList.remove('fetch-waiting');
       console.log('[GITHUB-CARD] Loaded card for ${repo}');
     })

@@ -13,22 +13,20 @@ cards sliding between them, subtle motion lines, teal and amber accent colors
 on a warm off-white background, no text, 16:9
 */}
 
-This is part 1 of a series where we build Syncboard, a small Kanban app, and use it to learn TanStack DB properly. The series has a shape we will follow the whole way. Each part takes the same app and replaces one fake thing with a real thing, without touching the components.
+This is part 1 of a series where we build Syncboard, a small Kanban app, and use it to learn TanStack DB properly. Each part takes the same app and replaces one fake piece with a real one, without touching the components.
 
 1. **Part 1 (this post).** Collections, live queries, joins, and a derived collection, against in-memory data.
 2. **Part 2.** A hand-written sync engine with a fake server, optimistic mutations, and rollbacks.
 3. **Part 3.** Swap the fake engine for ElectricSQL and Postgres in a docker compose file.
-4. **Part 4.** Lock it down: shape auth and the server-side proxy pattern.
+4. **Part 4.** Shape auth and the server-side proxy pattern.
 
-By the end of this post you will have a working board where moving a card re-sorts two columns live, with zero fetch calls and zero state management libraries. Every line of data code is a query.
+By the end of this post you will have a working board where moving a card re-sorts two columns live, with no fetch calls and no state management library.
 
 ## Where TanStack DB came from
 
-Two minutes of history, because it explains how the library thinks.
-
 In 2025, Kyle Mathews, co-founder of ElectricSQL, approached Tanner Linsley about adding local-first sync to TanStack. The collaboration produced TanStack DB, a reactive client store that extends TanStack Query with three ideas: collections, live queries, and transactional optimistic mutations. The live query engine is powered by d2ts, a TypeScript implementation of differential dataflow written by Sam Willis at Electric, which updates query results incrementally instead of recomputing them. That is why the docs can claim sub-millisecond live queries.
 
-TanStack DB is a TanStack project, maintained under the TanStack org. ElectricSQL ships one of several sync engines that plug into it. The library reached its 1.0 release candidate at the end of October 2026, which makes this a good moment to learn it: the APIs in this series are the 1.0 APIs.
+TanStack DB is a TanStack project, maintained under the TanStack org. ElectricSQL ships one of several sync engines that plug into it. The library reached its 1.0 release candidate at the end of October 2026, and this series uses the 1.0 APIs.
 
 ## What you need
 
@@ -55,7 +53,7 @@ single accent color, no gradients
 
 ## Model the data with zod
 
-Every collection in TanStack DB can carry a schema, and the schema is where this app starts. Three tables worth of data: users, issues, and comments.
+Every collection in TanStack DB can have a schema, so we start there. The app has three kinds of data: users, issues, and comments.
 
 ```ts
 // src/data/schema.ts
@@ -92,7 +90,7 @@ export const commentSchema = z.object({
 export type Comment = z.infer<typeof commentSchema>;
 ```
 
-Two details worth noticing. `status` is an enum, so a typo like `"in-progress"` is a validation error instead of a silent empty column. And every issue carries an `order` number rather than a position in an array. Ordering by a number is what lets a Kanban board insert a card between two others without rewriting anything else. We will use that in the drag and drop section.
+`status` is an enum, so a typo like `"in-progress"` fails validation instead of leaving you with an empty column and no error. Every issue has an `order` number instead of a position in an array, so the board can insert a card between two others without rewriting any other row. We will use that in the drag and drop section.
 
 The seed data is five users and nine issues that read like a small product team's tracker. It lives in `src/data/seed.ts` and looks like this:
 
@@ -120,7 +118,7 @@ export const issues: Array<Issue> = [
 
 ## Create the collections
 
-A collection is a typed, reactive set of rows. Where the rows come from is decided by the collection options you pass in, and that decision is the whole architecture of TanStack DB: components never know the source.
+A collection is a typed, reactive set of rows. The collection options you pass in decide where the rows come from. Components never know the source.
 
 Part 1 has no backend, so every collection uses `localOnlyCollectionOptions` with the seed as its initial data.
 
@@ -168,7 +166,7 @@ export const commentsCollection = createCollection(
 
 ## Render a column with one live query
 
-A live query is a query that keeps its own results up to date. You write it once, and when any collection it reads changes, the result set updates and the component re-renders. No refetching, no manual invalidation, no `useEffect`.
+A live query is a query that keeps its own results up to date. You write it once, and when any collection it reads changes, the result set updates and the component re-renders. You don't refetch or invalidate anything.
 
 Here is the entire data layer of a board column:
 
@@ -189,7 +187,7 @@ export function Column({ status }: { status: Status }) {
 }
 ```
 
-Read the query out loud and it says what it does. From the issues collection, keep the rows whose status matches this column, ordered by `order`. This is the 1.0 RC hook signature: `useLiveQuery` takes a config object, and there are no dependency arrays to get wrong. The query builder tracks which collections the query touches and re-runs it when those rows change.
+The query starts from the issues collection, keeps the rows whose status matches this column, and sorts them by `order`. In the 1.0 RC, `useLiveQuery` takes a config object and has no dependency array. The query builder tracks which collections the query touches and re-runs it when those rows change.
 
 The board route renders three of these columns:
 
@@ -208,7 +206,7 @@ function Board() {
 }
 ```
 
-Each card also shows its assignee, which is its own tiny live query with a nice trick. When an issue has no assignee, the query function returns `undefined` and the hook disables itself instead of running:
+Each card also shows its assignee, which comes from a second live query. When an issue has no assignee, the query function returns `undefined` and the hook disables itself instead of running:
 
 ```tsx
 const { data: assignee } = useLiveQuery({
@@ -224,7 +222,7 @@ const { data: assignee } = useLiveQuery({
 
 ## Open the panel from one joined query
 
-Click any card and a side panel opens with the issue's details, its assignee, and its comments. In most apps this is three endpoints and a loading spinner. Here it is one live query, and the panel opens with the data already there:
+Click any card and a side panel opens with the issue's details, its assignee, and its comments. All of it comes from one live query, and the data is already in memory when the panel opens:
 
 ```tsx
 // src/components/board/issue-panel.tsx
@@ -257,14 +255,14 @@ const { data: rows } = useLiveQuery({
 });
 ```
 
-This query does two things worth calling out. It joins the users collection twice under two aliases, once for assignees and once for comment authors. And because the join with comments fans out to one row per comment, the `select` projects each result row into a shaped object, and the component groups the comment rows itself. The join runs in the client, in memory, in well under a millisecond for this data size, and it stays live: add a comment to that issue and the panel updates.
+The query joins the users collection twice under two aliases, once for assignees and once for comment authors. The join with comments returns one row per comment. The `select` turns each row into an object, and the component groups the comments itself. The join runs in the client, in memory, in under a millisecond for this data size. It also stays live, so the panel updates when you add a comment to that issue.
 
 > [!NOTE]
 > In dev mode TanStack DB logs a warning if a join reads a column with no index. That is why the collections file creates indexes on `users.id` and `comments.issueId` with `collection.createIndex(..., { indexType: BasicIndex })`.
 
 ## Count the columns with a derived collection
 
-Column headers show a count. The obvious move is a live query per column, but TanStack DB offers something better: a query whose result is itself a collection that other queries can read. The docs call this pattern a live query collection.
+Column headers show a count. You could write one live query per column. TanStack DB can also turn the result of a query into a collection that other queries read. The docs call this a live query collection.
 
 ```ts
 // src/data/collections.ts
@@ -279,7 +277,7 @@ export const statusCountsCollection = createLiveQueryCollection((q) =>
 );
 ```
 
-`statusCountsCollection` is a real collection. It has a key, it participates in queries, and it updates whenever issues change. Each column header reads its number out of it:
+`statusCountsCollection` has a key like any other collection, and it updates whenever issues change. Each column header reads its number from it:
 
 ```tsx
 const { data: statusCounts } = useLiveQuery({
@@ -288,11 +286,11 @@ const { data: statusCounts } = useLiveQuery({
 const total = statusCounts?.find((row) => row.status === status)?.total ?? 0;
 ```
 
-This is the idea the series keeps coming back to. Data sources are collections, queries produce collections, and components sit on top and never care which is which.
+The rest of the series builds on this. Data sources are collections, queries can produce collections, and a component reads both the same way.
 
 ## Move a card and watch everything re-sort
 
-The drag and drop handlers are plain HTML5 drag events. The interesting part is what a drop does. It performs one update on one issue:
+The drag and drop handlers are plain HTML5 drag events. A drop performs one update on one issue:
 
 ```tsx
 // src/components/board/column.tsx
@@ -310,13 +308,13 @@ function moveIssue(draggedId: string, before?: Issue) {
 }
 ```
 
-That single `update` is where the whole design pays off. The changed row flows into every live query that reads the issues collection: the source column re-sorts, the target column re-sorts, the count headers tick over, and if the panel for that issue is open, it updates too. There is no code anywhere that orchestrates this. Open your browser's network tab and drag a card between columns. No requests fire. Everything happened in memory.
+That single `update` reaches every live query that reads the issues collection. Both columns re-sort and the counts change. If the panel for that issue is open, it updates too. You don't write any code to connect them. Open your browser's network tab and drag a card between columns. The browser sends no requests, because everything happens in memory.
 
 > [!NOTE]
 > Your repo should now match the `part-1` tag. If something behaves differently, diff your working tree against the tag with `git diff part-1`.
 
 ## Where this is going
 
-Part 1's dirty secret is that `localOnlyCollectionOptions` accepts writes and keeps them in memory, so there is no server to disagree with. Part 2 removes that luxury. We will write a small sync engine by hand, move the truth into a fake server, and meet the problem that every sync engine solves: your optimistic write and the server's answer are two different events, and something has to reconcile them. That reconciliation logic is exactly what Part 3's ElectricSQL integration does for real.
+`localOnlyCollectionOptions` accepts writes and keeps them in memory, so there is no server to disagree with. In Part 2 we will write a small sync engine by hand and move the data to a fake server. Your optimistic write and the server's answer are then two different events, and the sync engine has to reconcile them. In Part 3, the ElectricSQL integration does that work.
 
-The tags worth checking in the docs while you wait: the [collection options creator guide](https://github.com/TanStack/db/blob/main/docs/guides/collection-options-creator.md) for the sync lifecycle, and the [1.0 RC migration guide](https://github.com/TanStack/db/blob/main/docs/guides/migrate-to-1-0-rc.md) if you have older TanStack DB code.
+While you wait, read the [collection options creator guide](https://github.com/TanStack/db/blob/main/docs/guides/collection-options-creator.md) for the sync lifecycle, and the [1.0 RC migration guide](https://github.com/TanStack/db/blob/main/docs/guides/migrate-to-1-0-rc.md) if you have older TanStack DB code.

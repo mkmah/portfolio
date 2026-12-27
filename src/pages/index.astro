@@ -15,7 +15,6 @@ const elsewhere = [
   { name: 'LinkedIn', icon: 'ph:linkedin-logo-fill', color: '#0a66c2', url: 'https://linkedin.com/in/mkmah' },
   { name: 'X', icon: 'ph:x-logo-bold', url: 'https://twitter.com/mkmahx' },
 ]
-/** The first chapter of each dock link carries its id. */
 const idOf = (i: number) => {
   const { section } = STORY[i]
   return i === 0 ? 'top' : section !== STORY[i - 1].section ? section : undefined
@@ -28,10 +27,8 @@ const parts = (text: string) => text.split('*')
   <head>
     <Head title={`${SITE.title}, Senior AI Engineer`} description={SITE.description} />
     <script is:inline data-astro-rerun>
-      // Before the first paint, so the page never shows its plain layout on the way to the story.
-      // After a crash it stays plain once.
-      if ('WebGL2RenderingContext' in window && !sessionStorage.getItem('fur')) document.documentElement.dataset.coat = 'growing'
-      sessionStorage.removeItem('fur')
+      if ('WebGL2RenderingContext' in window && !sessionStorage.getItem('fur-running')) document.documentElement.dataset.coat = 'growing'
+      sessionStorage.removeItem('fur-running')
     </script>
   </head>
   <body class="home">

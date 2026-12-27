@@ -1,8 +1,6 @@
 ---
 import Mark from '~/components/base/Mark.astro'
 
-/** The site's only navigation. A furry marker slides to the chapter you are in. */
-// The chapters come in the order they are scrolled through, and then what opens somewhere else.
 const LINKS = [
   { label: 'Work', href: '/#career', section: 'career' },
   { label: 'Projects', href: '/#projects', section: 'projects' },
@@ -146,7 +144,6 @@ const onBlog = Astro.url.pathname !== '/'
     stroke-linecap: round;
     transform: scale(0) rotate(-60deg);
   }
-  /* The button shows the theme you would switch to. */
   :global(.dark) .disc {
     transform: scale(0.55);
   }

@@ -4,12 +4,10 @@ const WIDTH = 128
 const HEIGHT = 80
 const STEP = 0.012
 
-/** Remembers how the cursor last stroked each part of the screen, and lets the strands spring back. */
 export class Brush {
   readonly texture: THREE.DataTexture
   private readonly cells = new Float32Array(WIDTH * HEIGHT * 4)
   private readonly pixels = new Uint16Array(WIDTH * HEIGHT * 4)
-  /** Nothing has to be sent to the GPU while no strand is pressed. */
   private isFlat = false
   private last: { x: number; y: number } | null = null
 
@@ -18,7 +16,6 @@ export class Brush {
     this.texture.minFilter = this.texture.magFilter = THREE.LinearFilter
   }
 
-  /** `x` and `y` run from 0 to 1, with y up. */
   stroke(x: number, y: number, aspect: number, radius: number) {
     const from = this.last ?? { x, y }
     this.last = { x, y }

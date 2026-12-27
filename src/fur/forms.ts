@@ -2,17 +2,12 @@ import { packGroup, PART, STRIDE, type Coat, type Vec3 } from './strands'
 import { TONE } from './coats'
 import type { Mark } from './marks'
 
-/** The soft building blocks every shape is made of. Sizes are in world units, where the screen is 2 tall. */
-
 interface Look {
   tone?: number
-  /** Strand length against the shape's base length. */
   length?: number
   width?: number
   group?: number
-  /** Lifts the form toward the viewer. */
   z?: number
-  /** More or fewer strands than its area asks for. */
   density?: number
 }
 
@@ -26,10 +21,8 @@ interface Spot {
 
 export interface Form extends Look {
   area: number
-  /** Turns two even numbers from 0 to 1 into a place on the surface. */
   at(u: number, v: number, random: () => number): Spot
   shadow?(context: CanvasRenderingContext2D): void
-  /** Gives this form exactly this many strands, in a grid of `columns`. */
   exactly?: { strands: number; columns: number }
 }
 
@@ -40,7 +33,6 @@ const unit = ([x, y, z]: Vec3): Vec3 => {
   return [x / length, y / length, z / length]
 }
 
-/** Lays a comb direction flat on a surface. */
 const along = ([nx, ny, nz]: Vec3, x: number, y: number, amount: number): Vec3 => {
   const into = nx * x + ny * y
   return [(x - nx * into) * amount, (y - ny * into) * amount, -nz * into * amount]
@@ -73,13 +65,10 @@ interface SlabShape {
   height: number
   corner: number
   depth: number
-  /** How far in from the edge the surface keeps curving. */
   rim?: number
-  /** The way it is combed, in radians. */
   combed?: number
 }
 
-/** A cushion with rounded corners. */
 export function slab(x: number, y: number, shape: SlabShape, look: Look = {}): Form {
   const { width, height, depth, combed = -1.35 } = shape
   const corner = min(shape.corner, width / 2, height / 2)
@@ -146,22 +135,19 @@ export function tube(path: (t: number) => [number, number], length: number, radi
   }
 }
 
-export const FUR_FONT = '800 100px Outfit'
+const FUR_FONT = '800 100px Outfit'
 const fontAt = (size: number) => FUR_FONT.replace('100px', `${size}px`)
 
 interface Lettering {
   text: string
-  /** The box the text has to fit, centred on `x`, with its baseline or middle at `y`. */
   x: number
   y: number
   width: number
   height: number
   align?: 'left' | 'center'
-  /** Extra room between letters, in ems. */
   spacing?: number
 }
 
-/** Draws text to a mask and returns how solid it is at any place, from 0 to 1. */
 function letterMask(
   sheetWidth: number,
   sheetHeight: number,
@@ -199,10 +185,6 @@ function letterMask(
 const slopeOf = (solid: (x: number, y: number) => number, x: number, y: number, reach: number, steepness: number) =>
   unit([-(solid(x + reach, y) - solid(x - reach, y)) * steepness, -(solid(x, y + reach) - solid(x, y - reach)) * steepness, 1])
 
-/**
- * A whole screen of coat with a word standing out of it. The word is grown `density` times as thick as the rest,
- * because that is where people look, and the coat around it gets wider strands to stay closed.
- */
 export function letteredCoat(
   width: number,
   height: number,
@@ -257,7 +239,6 @@ export function letteredCoat(
   ]
 }
 
-/** Fur letters on their own. */
 export function letters(lettering: Lettering, depth: number, look: Look = {}): Form {
   const { width, height, x, y } = lettering
   const sheetWidth = width * 1.1
@@ -305,7 +286,6 @@ interface Place {
   height: number
 }
 
-/** A logo as a cushion. It swells toward the middle of every stroke. A tone in `look` replaces its own colours. */
 export function mark({ box, parts }: Mark, { x: left, y: low, width, height }: Place, depth: number, look: Look = {}): Form {
   const scale = min(width / box[0], height / box[1])
   const pixels = 420 / max(...box)
@@ -360,7 +340,7 @@ export function mark({ box, parts }: Mark, { x: left, y: low, width, height }: P
   }
 }
 
-/** Averages each value with its neighbours along one direction. Safari has no canvas blur. */
+/** Safari has no canvas blur. */
 function blur(values: Float32Array, width: number, height: number, step: number, reach: number) {
   const out = new Float32Array(values.length)
   const [lines, count, nextLine] = step === 1 ? [height, width, width] : [width, height, 1]
@@ -378,7 +358,6 @@ function blur(values: Float32Array, width: number, height: number, step: number,
 
 const PAUSE_EVERY = 2000
 
-/** An even mix, so drawing only the first strands thins every shape evenly. */
 export function shuffled(count: number) {
   const random = seeded(7)
   const order = Uint32Array.from({ length: count }, (_, i) => i)
@@ -399,10 +378,6 @@ function seeded(seed: number) {
   }
 }
 
-/**
- * Hands every strand a place on the forms, in proportion to their area, and returns how far apart they stand.
- * It is slow for a single frame, so it pauses often and lets the caller decide when to go on.
- */
 export function* grow(coat: Coat, seed: number, forms: Form[], length: number, order: Uint32Array): Generator<void, number> {
   const random = seeded(seed + 11)
   const place = (form: Form, index: number, u: number, v: number) => {
@@ -434,7 +409,6 @@ export function* grow(coat: Coat, seed: number, forms: Form[], length: number, o
   for (const form of shared) {
     weighed += weight(form)
     const end = form === shared[shared.length - 1] ? free.length : floor((free.length * weighed) / total)
-    // An R2 sequence covers a surface evenly without looking like a grid.
     for (let i = 1; next < end; i++, next++) {
       place(form, free[next], (i * 0.7548776662 + 0.5) % 1, (i * 0.569840291 + 0.5) % 1)
       if (i % PAUSE_EVERY === 0) yield

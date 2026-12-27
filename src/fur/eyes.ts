@@ -3,7 +3,6 @@ import * as THREE from 'three'
 const CREAM = '#fff1dc'
 const TUBE = 0.027
 
-/** A pair of eyes. They follow the cursor, blink, and smile while they are being stroked. */
 export class Eyes {
   readonly group = new THREE.Group()
   private readonly open: THREE.Mesh[]
@@ -31,7 +30,6 @@ export class Eyes {
     if (lit) this.group.add(sun, new THREE.HemisphereLight('#ffffff', '#9080ff', 1.6))
   }
 
-  /** How far a happy one is hopping, for the fur to follow. */
   hop(time: number) {
     return Math.abs(Math.sin(time * 7)) * 0.05 * this.joy
   }
@@ -44,7 +42,6 @@ export class Eyes {
     mouse: { x: number; y: number }
     time: number
     dt: number
-    /** Whether there is a pointer that can stroke them. */
     strokable: boolean
   }) {
     const { x, y, size, shown, mouse, time, dt, strokable } = options

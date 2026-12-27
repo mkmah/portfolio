@@ -1,12 +1,10 @@
 import { HEIRS, pieceOf, type Stage } from './shapes'
 import { PART, STRIDE, type Coat } from './strands'
 
-/** Strands handled before the page gets a turn. */
 const PAUSE_EVERY = 12_000
 
 type Pausing<T> = Generator<void, T>
 
-/** Spreads every piece of a shape over the same square, so pieces overlap instead of standing side by side. */
 function* spread(shape: Coat, stage: Stage): Pausing<Float32Array> {
   const boxes: { left: number; right: number; low: number; high: number }[] = []
   const count = shape.length / STRIDE
@@ -33,7 +31,6 @@ function* spread(shape: Coat, stage: Stage): Pausing<Float32Array> {
   return places
 }
 
-/** Moves the strands that pass the test to the front and returns how many there are. */
 function* passFirst(ids: Uint32Array, shape: Coat, test: (coat: Coat, at: number) => boolean): Pausing<number> {
   let front = 0
   let back = ids.length
@@ -44,7 +41,6 @@ function* passFirst(ids: Uint32Array, shape: Coat, test: (coat: Coat, at: number
   return front
 }
 
-/** Reorders part of `ids` so the strands before `middle` stand lower along one axis than those after it. */
 function halve(ids: Uint32Array, places: Float32Array, from: number, to: number, middle: number, axis: 0 | 1) {
   let low = from
   let high = to - 1
@@ -60,17 +56,12 @@ function halve(ids: Uint32Array, places: Float32Array, from: number, to: number,
       ids[i++] = ids[j]
       ids[j--] = held
     }
-    // The middle is on one side of the pivot, so only that side has to be divided further.
     if (middle <= j) high = j
     else if (middle >= i) low = i
     else return
   }
 }
 
-/**
- * Says which strand of `before` each strand of `after` should come from.
- * It halves both shapes along x and y in turn, so strands that stand together travel together.
- */
 export function* pair(before: Coat, after: Coat, from: Stage, to: Stage): Pausing<Uint32Array> {
   const count = before.length / STRIDE
   const placesBefore = yield* spread(before, from)

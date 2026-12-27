@@ -1,6 +1,6 @@
+import { FLOW_SLOT, STROKED_SLOT } from './shader'
 import type { Strands } from './strands'
 
-/** Tones a shape can ask for. Slots 10 and 11 hold the stroked and flowing colours. The shader treats `silk` specially: its colour follows the way a strand leans. */
 export const TONE = {
   coat: 0,
   silk: 1,
@@ -79,8 +79,8 @@ export function wearCoat({ uniforms }: Strands, name: 'light' | 'dark') {
     uniforms.uTones.value[slot * 2 + 1].set(tip)
   }
   for (const tone of Object.keys(TONE) as (keyof typeof TONE)[]) setPair(TONE[tone], coat.tones[tone])
-  setPair(10, coat.stroked)
-  setPair(11, coat.flow)
+  setPair(STROKED_SLOT, coat.stroked)
+  setPair(FLOW_SLOT, coat.flow)
   coat.silk.forEach((color, i) => uniforms.uSilk.value[i].set(color))
   uniforms.uRootShade.value = coat.rootShade
   uniforms.uSheen.value = coat.sheen

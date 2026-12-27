@@ -11,7 +11,6 @@
 
 .home {
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* The page Otto stands on. It is the other theme's. */
   --other-page: #17332a;
   --other-ink: #f6f4ef;
   --other-quiet: #a9c2b6;
@@ -95,8 +94,6 @@
 .home .pill:active {
   scale: 0.96;
 }
-
-/* ---- The chapters. This is how they look on their own, as a plain page without the fur. */
 
 .home .chapter {
   max-width: 900px;
@@ -254,7 +251,6 @@
     color: var(--brand, #000);
     scale: 1.08;
   }
-  /* GitHub and X are black or white, so they take whichever the button isn't already. */
   .dark & a:not([style]):hover {
     background: #000;
     color: #fff;
@@ -265,14 +261,11 @@ html:not([data-coat]) .home #cut {
   display: none;
 }
 
-/* ---- The story. Every chapter is pinned to the same screen, and the fur turns from one into the next. */
-
 [data-coat] .home {
   #story {
     position: relative;
     height: calc(100svh + (var(--chapters) - 1) * 78vh);
   }
-  /* Where a swipe comes to rest. */
   .stop {
     display: block;
     position: absolute;
@@ -367,7 +360,6 @@ html:not([data-coat]) .home #cut {
     left: auto;
     bottom: 28px;
 
-    /* Too narrow to sit beside the dock, so it sits above it. */
     @media (max-width: 1120px) {
       bottom: 92px;
     }
@@ -434,7 +426,6 @@ html:not([data-coat]) .home #cut {
     }
   }
 
-  /* It belongs to the ID card, so it leaves with it. */
   [data-stage='hero']:not([data-here]) ~ #motion {
     visibility: hidden;
   }
@@ -448,12 +439,10 @@ html:not([data-coat]) .home #cut {
     display: none;
   }
 }
-/* One swipe is one chapter on a phone. */
 .one-swipe:has(#story:not(.travelling)) {
   scroll-snap-type: y mandatory;
 }
 
-/* The dock's glass lets too much of Otto's page through to read on. */
 .home.other-page .dock {
   background: color-mix(in srgb, var(--page) 94%, transparent);
 }
@@ -481,7 +470,6 @@ html:not([data-coat]) .home #cut {
     }
     [data-stage='mind'] .labels li {
       padding: 24px 0 0;
-      /* They lie across the ring. */
       text-shadow:
         0 0 3px var(--page),
         0 0 3px var(--page),
@@ -503,7 +491,6 @@ html:not([data-coat]) .home #cut {
   }
 }
 
-/* A phone on its side. The words shrink, so the shapes keep some room. */
 @media (max-height: 500px) {
   [data-coat] .home {
     .chapter:not([data-stage='hero']) h2 {
@@ -545,7 +532,6 @@ html:not([data-coat]) .home #cut {
       inset-inline: 20px;
       bottom: 80px;
     }
-    /* No room for names between the layers and the words. */
     [data-stage='layers'] .labels {
       display: none;
     }
@@ -554,8 +540,6 @@ html:not([data-coat]) .home #cut {
     }
   }
 }
-
-/* ---- Dialogs */
 
 .home dialog {
   width: min(92vw, 620px);

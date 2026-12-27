@@ -1,14 +1,11 @@
 import { CV_LINES } from '~/data/profile'
 
-/** BM25 over the lines of the CV. It runs in the browser and can only quote what is written there. */
-
 const STOP_WORDS = new Set(
   'a an and the of to in on for with is are was were do does did has have had he his him you your i my me it its what which how who when where can could would any that this from by at as be been about use used know work worked experience ever tell than more make made anything'.split(
     ' '
   )
 )
 
-/** Words people ask with, mapped to words the CV uses. */
 const SYNONYMS: Record<string, string> = {
   lead: 'led team',
   leader: 'led team',
@@ -42,7 +39,6 @@ const SYNONYMS: Record<string, string> = {
 const SYNONYM_WEIGHT = 0.8
 const K1 = 1.2
 const B = 0.75
-/** Below this the best match is a coincidence, so there is no answer. */
 const MIN_SCORE = 1.1
 
 const stem = (word: string) => word.replace(/(ings?|ers?|ed|es|s)$/, (end) => (word.length - end.length > 2 ? '' : end))
@@ -65,7 +61,6 @@ function queryTerms(question: string) {
 
 export interface Match {
   line: number
-  /** 1 for the best match, less for the rest. */
   strength: number
 }
 

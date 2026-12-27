@@ -4,7 +4,6 @@ import type { Form } from './forms'
 const SHADOW_PADDING = 0.3
 const SHADOW_PIXELS = 150
 
-/** A soft shadow that lies behind a shape. */
 export function shadowPlane() {
   const plane = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
@@ -25,7 +24,6 @@ export function castShadow(plane: ReturnType<typeof shadowPlane>, forms: Form[],
   const sharp = sheet()
   sharp.context.setTransform(SHADOW_PIXELS, 0, 0, -SHADOW_PIXELS, sharp.canvas.width / 2, sharp.canvas.height / 2)
   for (const form of forms) form.shadow?.(sharp.context)
-  // Blur the finished picture once. A filter set while drawing blurs every single shape, and thousands of them kill the GPU.
   const { canvas, context } = sheet()
   // Safari ignores a canvas filter, so the blur comes from the shadow of a picture that itself falls outside the sheet.
   context.shadowColor = '#000'

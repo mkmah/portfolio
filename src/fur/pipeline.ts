@@ -1,25 +1,21 @@
 import * as THREE from 'three'
 import { PIPELINE } from '~/data/profile'
 
-/** Where things sit across the pipeline stage, from 0 at its left edge to 1. */
 export const FIELD_END = 0.64
 export const CLOUD_START = 0.76
 
 const COLUMNS = 128
 const ROWS = 32
 const LAST_FIELD_COLUMN = Math.floor(COLUMNS * FIELD_END)
-/** Stage widths a reading travels in a second. */
 const SPEED = 0.34
 
 const approach = (value: number, target: number, rate: number) => value + (target - value) * Math.min(1, rate)
 
-/** Readings move along the field to the cloud. While the line is cut they pile up in front of it. */
 export class Pipeline {
   readonly texture: THREE.DataTexture
   delivered = 0
   saved = 0
   cut = false
-  /** 1 when the cable is fully gone. */
   cutAmount = 0
 
   private readonly pixels = new Uint8Array(COLUMNS * ROWS)

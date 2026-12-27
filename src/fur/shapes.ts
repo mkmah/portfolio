@@ -24,22 +24,17 @@ export const STAGES = [
 ] as const
 export type Stage = (typeof STAGES)[number]
 
-/** Parts light up through their own groups. */
 export const GROUP = { lumen: RISE_FROM, skill: RISE_FROM + 8, blink: RISE_FROM + 16 }
 
 export type Point = [x: number, y: number, z: number]
 
 export interface Size {
-  /** World units. */
   width: number
   height: number
-  /** Screen width over height. */
   aspect: number
 }
 
 const isTall = (size: Size) => size.aspect < 0.8
-
-// ---- The career
 
 function cursor({ width, height }: Size): Form[] {
   const u = min(width, height * 1.2)
@@ -54,7 +49,6 @@ function cursor({ width, height }: Size): Form[] {
   ]
 }
 
-/** A small web app, felted. */
 function page(w: number, z: number): Form[] {
   const h = w * PAGE_SHAPE
   const on = z + 0.05
@@ -91,14 +85,11 @@ function page(w: number, z: number): Form[] {
     bar(0.35, 0.62, TONE.coral),
   ]
 }
-/** Height of the page against its width. */
 const PAGE_SHAPE = 0.8
 
 const layerWidth = ({ width, height }: Size) => min(width * 0.48, height * 0.62)
-/** Distance between two layers, against their width. */
 const LAYER_GAP = 0.72
 
-/** The page in front, the services it calls, and ten apps in containers. */
 function layers(size: Size): Form[] {
   const w = layerWidth(size)
   const h = w * PAGE_SHAPE
@@ -136,17 +127,13 @@ function layers(size: Size): Form[] {
   ]
 }
 
-/** On a phone the readings rise from the field to a cloud above it. This is the share of the height the field takes. */
 export const FIELD_UP = 0.38
 
-/** Where the cable runs, from the field to the cloud, as fractions of the pipeline. */
 const cableEnds = (size: Size) =>
   isTall(size) ? [FIELD_UP, FIELD_UP + ((1 - FIELD_UP) * (CLOUD_START - FIELD_END)) / (1 - FIELD_END)] : [FIELD_END, CLOUD_START]
 
-/** A field with one strand per sensor, a cable, and a cloud. */
 function pipeline(size: Size): Form[] {
   const tall = isTall(size)
-  // `long` runs from the field to the cloud, `wide` across it.
   const [long, wide] = tall ? [size.height, size.width] : [size.width, size.height]
   const turned = (along: number, across: number): [number, number] => (tall ? [across, along] : [along, across])
   const [fieldEnd, cloudStart] = cableEnds(size)
@@ -184,14 +171,12 @@ function pipeline(size: Size): Form[] {
   ]
 }
 
-/** `turn` runs once around, clockwise from the top. */
 const around = (turn: number, radius: number): [number, number] => [
   cos(PI / 2 - turn * 2 * PI) * radius,
   sin(PI / 2 - turn * 2 * PI) * radius,
 ]
 const CREW_TONES = [TONE.cream, TONE.mint, TONE.cream, TONE.moss, TONE.mint]
 
-/** One in the middle, five around. */
 export function teamSpots({ width, height }: Size) {
   const u = min(width, height) * 0.94
   return [
@@ -206,10 +191,8 @@ export function teamSpots({ width, height }: Size) {
 const team = (size: Size): Form[] => teamSpots(size).map(({ x, y, radius, tone }) => ball(x, y, radius, { tone, length: 0.9 }))
 
 export const mindRadius = ({ width, height }: Size) => min(width, height) * 0.25
-/** How far out the ring sits, against the radius of the mind. */
 const ORBIT = 1.66
 
-/** The one from the middle has grown, and the others became its tools. */
 function mind(size: Size): Form[] {
   const r = mindRadius(size)
   return [
@@ -219,7 +202,6 @@ function mind(size: Size): Form[] {
   ]
 }
 
-/** The spots the page writes a label next to. */
 export function labelPoints(stage: Stage, size: Size): Point[] {
   if (stage === 'mind') return CREW_TONES.map((_, i) => [...around(i / 5, mindRadius(size) * ORBIT), 0])
   if (stage !== 'layers') return []
@@ -232,9 +214,6 @@ export function labelPoints(stage: Stage, size: Size): Point[] {
   ]
 }
 
-// ---- Skills. One key per group with a logo on it, and a space bar for the last.
-
-/** The colour of each key, and the logos on it. A tone after a logo replaces its own colours. */
 const KEYS: { tone: number; logos: [mark: Mark, tone?: number][] }[] = [
   { tone: TONE.otto, logos: [[MARKS.anthropic]] },
   { tone: TONE.cream, logos: [[MARKS.cloudflare]] },
@@ -245,7 +224,6 @@ const KEYS: { tone: number; logos: [mark: Mark, tone?: number][] }[] = [
   { tone: TONE.coral, logos: [[MARKS.t3Code], [MARKS.claudeCode, TONE.cream], [MARKS.codex]] },
 ]
 
-/** Each key's middle and size, measured from the middle of the keyboard. The page puts its buttons there. */
 export function keyLayout(width: number, height: number) {
   const columns = 3
   const barRow = 0.68
@@ -270,7 +248,6 @@ function skills({ width, height }: Size): Form[] {
     const key = keys[i]
     const group = GROUP.skill + i
     const size = min(key.width, key.height) * 0.62
-    // Fur as long as on a big key would hide the logo on a small one.
     const fur = min(1, cap / 0.42)
     return [
       slab(
@@ -292,8 +269,6 @@ function skills({ width, height }: Size): Form[] {
   })
 }
 
-// ---- Projects
-
 export const ottoSize = ({ width, height }: Size) => min(width, height) * 0.68
 
 function otto(size: Size): Form[] {
@@ -308,7 +283,6 @@ function otto(size: Size): Form[] {
   ]
 }
 
-/** An agent chat, felted. */
 function lumen({ width, height }: Size): Form[] {
   const w = min(width * 0.74, height * 0.78)
   const h = w * 0.98
@@ -364,8 +338,6 @@ function cardwatch({ width, height }: Size): Form[] {
   ]
 }
 
-// ---- The two lettered sheets
-
 function hero(size: Size): Form[] {
   const { width, height } = size
   const tall = isTall(size)
@@ -395,7 +367,6 @@ export const SHAPES: Record<Stage, (size: Size) => Form[]> = {
   contact,
 }
 
-/** The camera at each chapter. It glides from one to the next. */
 export const SHOT: Record<Stage, [pitch: number, yaw: number, roll: number]> = {
   hero: [0, 0, 0],
   cursor: [-0.08, -0.42, 0.02],
@@ -411,7 +382,6 @@ export const SHOT: Record<Stage, [pitch: number, yaw: number, roll: number]> = {
   contact: [0, 0, 0],
 }
 
-/** How far the camera goes in on the way out of a chapter. */
 export const PUSH: Partial<Record<Stage, number>> = {
   hero: 0.5,
   cursor: 0.12,
@@ -424,13 +394,9 @@ export const PUSH: Partial<Record<Stage, number>> = {
   skills: 0.4,
 }
 
-// ---- Which pieces turn into which
-
-/** The cable and the cloud have strands of the normal width, and the field has wide ones. */
 const isWide = (coat: Coat, at: number) => coat[at + PART.group] - Math.floor(coat[at + PART.group]) > 0.125
 const depthOf = (coat: Coat, at: number) => coat[at + PART.root + 2]
 
-/** The piece of a shape the strand at `at` belongs to. Each piece spreads over the whole next shape, so a cursor can widen into a screen. */
 export function pieceOf(stage: Stage, coat: Coat, at: number) {
   if (stage === 'cursor') return coat[at + PART.tone]
   if (stage === 'layers') return depthOf(coat, at) > 0.12 ? 0 : depthOf(coat, at) > -0.12 ? 1 : 2
@@ -440,7 +406,6 @@ export function pieceOf(stage: Stage, coat: Coat, at: number) {
 
 type Test = (coat: Coat, at: number) => boolean
 const isCoral: Test = (coat, at) => coat[at + PART.tone] === TONE.coral
-/** Strands that have to become one certain part of a shape. The services become the field, and the lead becomes the mind. */
 export const HEIRS: Partial<Record<Stage, [from: Test, to: Test]>> = {
   pipeline: [(coat, at) => Math.abs(depthOf(coat, at)) < 0.12, isWide],
   mind: [isCoral, isCoral],

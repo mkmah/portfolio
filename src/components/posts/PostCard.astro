@@ -7,7 +7,6 @@ import { formatDate } from '~/lib/utils'
 
 interface Props {
   post: CollectionEntry<'posts'>
-  /** The newest post gets the whole width. */
   lead?: boolean
 }
 
@@ -15,7 +14,6 @@ const { post, lead = false } = Astro.props
 const { title, description, pubDate, tags = [], cover, draft } = post.data
 const { remarkPluginFrontmatter } = await render(post)
 
-// Posts without a picture get a piece of the site's fur, always the same one.
 const furs = [silk, violet]
 const picture = cover ?? furs[post.id.length % furs.length]
 ---

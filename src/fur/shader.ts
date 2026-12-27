@@ -1,11 +1,11 @@
 import { FIELD_END, CLOUD_START } from './pipeline'
 
-/** Groups from here up rise toward the viewer when active. Lower ones puff outward. */
 export const RISE_FROM = 32
 export const GROUPS = 64
 export const TONES = 14
+export const STROKED_SLOT = 10
+export const FLOW_SLOT = 11
 export const TEXTURE_WIDTH = 512
-/** Texels per strand per shape: position + length, normal + tone, comb direction + group. */
 export const LAYERS = 3
 
 const f = (value: number) => value.toFixed(4)
@@ -14,7 +14,7 @@ export const vertexShader = /* glsl */ `
 precision highp float;
 precision highp int;
 
-in vec3 position; // x is the side of the ribbon, y runs from root to tip
+in vec3 position;
 
 uniform mat4 projectionMatrix, viewMatrix;
 uniform mat4 uFromMatrix, uToMatrix;
@@ -27,10 +27,12 @@ uniform float uTime, uAspect, uWind, uIntro;
 uniform float uGroups[${GROUPS}];
 uniform vec3 uTones[${TONES * 2}];
 uniform vec3 uSilk[3];
-uniform vec4 uCard;     // x, y, strength, half height of the badge
-uniform vec4 uFlowRect; // centre and size of the pipeline
-uniform float uWave;    // how far the change of colour has swept across, from 0 to 1
-uniform float uFieldUp; // above 0 the pipeline runs upward, and this is the share its field takes
+uniform vec2 uCardAt;
+uniform float uCardShade;
+uniform float uCardHalfHeight;
+uniform vec4 uFlowRect;
+uniform float uWave;
+uniform float uFieldUp;
 uniform float uFlowOn, uCut, uRootShade, uSheen;
 
 out vec3 vColor;
@@ -67,7 +69,6 @@ void main() {
   vec4 a2 = texelFetch(uFromShape, third, 0), b2 = texelFetch(uToShape, third, 0);
   float activeA = groupAt(a2.w), activeB = groupAt(b2.w);
 
-  // Morph. The middle leaves first.
   float start = r1 * .06 + clamp(length(b0.xy) * .22, 0., 1.) * .16;
   float t = smoothstep(start, start + .78, uMorph);
   t = t * t * (3. - 2. * t);
@@ -87,7 +88,6 @@ void main() {
   root += air * vec3(cos(angle) * .10, sin(angle * 1.3) * .10 + .05, .25 + r3 * .5);
   comb = mix(comb, normalize(rootB - rootA + vec3(1e-3)), air * .6);
 
-  // Intro. A comb runs across the coat and leaves the name behind it.
   if (uIntro < 1.) {
     float passed = uIntro * 1.35 - (root.x / uAspect * .5 + .5);
     float done = smoothstep(0., .16, passed - r1 * .12);
@@ -103,10 +103,8 @@ void main() {
     + .35 * sin(root.y * 7. + uTime * 2.3);
   comb += vec3(breeze * .5, -breeze * .22, 0.) * uWind;
 
-  // Colour changes in a clean sweep across the picture, not strand by strand.
   float dye = smoothstep(0., .05, uWave - (root.x / uAspect * .5 + .5) + (r1 - .5) * .035);
 
-  // Silk strands turn slowly, so colour drifts through them.
   float silk = uIntro < 1. ? max(0., 1. - abs(tone - SILK_TONE)) : mix(max(0., 1. - abs(a1.w - SILK_TONE)), max(0., 1. - abs(b1.w - SILK_TONE)), dye);
   float turn = (sin(root.x * 1.9 - uTime * .42 + root.y * 1.1)
     + .7 * sin(root.x * .8 + root.y * 2.6 + uTime * .31)
@@ -115,7 +113,6 @@ void main() {
   comb.xy = mat2(c, s, -s, c) * comb.xy;
   comb += (vec3(r1, r2, r3) - .5) * vec3(.20, .20, .05);
 
-  // Pipeline. Light runs along the field, and a cut takes the cable away.
   float flow = 0., offline = 0.;
   if (uFlowOn > .001) {
     vec2 at = (root.xy - uFlowRect.xy) / uFlowRect.zw + .5;
@@ -134,23 +131,21 @@ void main() {
     offline = step(${f(CLOUD_START - 0.04)}, at.x) * cut;
   }
 
-  // A bright edge rides on the sweep.
   float crest = smoothstep(.1, 0., abs(uWave - (root.x / uAspect * .5 + .5))) * step(.001, uMorph) * step(uMorph, .999);
 
-  // The cursor strokes the coat, and the badge flattens what is under it.
   vec4 clip = projectionMatrix * viewMatrix * vec4(root, 1.);
   vec2 screen = clip.xy / clip.w * .5 + .5;
   vec4 stroke = texture(uBrush, screen);
   float pressed = clamp(stroke.b, 0., 1.);
   comb = mix(comb, vec3(stroke.rg, 0.) * 1.5, pressed);
-  float covered = (1. - smoothstep(.35, 1.15, length((root.xy - uCard.xy) / vec2(uCard.w * .74, uCard.w)))) * uCard.z;
+  float covered = (1. - smoothstep(.35, 1.15, length((root.xy - uCardAt) / vec2(uCardHalfHeight * .74, uCardHalfHeight)))) * uCardShade;
   float rise = 1. - .45 * pressed - .25 * covered;
   comb /= max(1., length(comb) / 1.25);
 
   float v = position.y;
   vec3 point = root + len * (normal * rise * (v - .22 * v * v) + comb * (.35 * v + .65 * v * v));
   vec3 along = normalize(normal * rise * (1. - .44 * v) + comb * (.35 + 1.3 * v));
-  float endOn = smoothstep(.6, .98, along.z); // seen from its tip, a strand has to cover more
+  float endOn = smoothstep(.6, .98, along.z);
 
   vec4 view = viewMatrix * vec4(point, 1.);
   vec3 alongView = mat3(viewMatrix) * along;
@@ -158,18 +153,16 @@ void main() {
   view.xy += side * position.x * width * (1. - .72 * v) * (.7 + .6 * r3) * step(.0005, len) * (1. + flow * .5) * (1. + 1.6 * endOn);
   gl_Position = projectionMatrix * view;
 
-  // Colour
   float shade = clamp(max(pow(v, 1.15), endOn * .8) + (r2 - .5) * .25, 0., 1.);
   vec3 color = mix(toneAt(a1.w, shade), toneAt(b1.w, shade), dye);
   if (uIntro < 1.) color = toneAt(tone, shade);
-  color = mix(color, mix(uTones[20], uTones[21], v), pressed * .95 * (1. - smoothstep(.1, .6, tone)));
-  color = mix(color, mix(uTones[22], uTones[23], v), clamp(flow, 0., 1.));
+  color = mix(color, mix(uTones[${STROKED_SLOT * 2}], uTones[${STROKED_SLOT * 2 + 1}], v), pressed * .95 * (1. - smoothstep(.1, .6, tone)));
+  color = mix(color, mix(uTones[${FLOW_SLOT * 2}], uTones[${FLOW_SLOT * 2 + 1}], v), clamp(flow, 0., 1.));
   float leanTo = dot(normalize(comb.xy + 1e-4), normalize(vec2(.55, .83))) * .5 + .5;
   leanTo = smoothstep(.02, 1.12, leanTo + (r2 - .5) * .08);
   vec3 silkColor = leanTo < .5 ? mix(uSilk[0], uSilk[1], leanTo * 2.) : mix(uSilk[1], uSilk[2], leanTo * 2. - 1.);
   color = mix(color, silkColor * mix(.30, 1.16, max(v, endOn * .75)), silk * (1. - clamp(flow, 0., 1.)));
 
-  // Light
   vec3 light = normalize(vec3(-.45, .8, .65));
   float alongLight = dot(along, light);
   float alongHalf = dot(along, normalize(light + vec3(0., 0., 1.)));

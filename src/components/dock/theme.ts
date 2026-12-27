@@ -1,9 +1,7 @@
-/** Switches the theme. The new one spreads out from the button. */
 export async function switchTheme(button: HTMLElement) {
   const root = document.documentElement
   const next = root.classList.contains('dark') ? 'light' : 'dark'
   const apply = () => {
-    // Picking what the system already uses means following the system again.
     if (next === (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) localStorage.removeItem('theme')
     else localStorage.setItem('theme', next)
     document.dispatchEvent(new Event('theme-picked'))

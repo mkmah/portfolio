@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config'
 import tailwindcss from '@tailwindcss/vite'
-import react from '@astrojs/react'
 import mdx from '@astrojs/mdx'
 import { unified } from '@astrojs/markdown-remark'
 import sitemap from '@astrojs/sitemap'
@@ -28,5 +27,5 @@ export default defineConfig({
     syntaxHighlight: false,
     processor: unified({ remarkPlugins, rehypePlugins }),
   },
-  integrations: [expressiveCode(), mdx(), react(), sitemap(), robotsTxt()],
+  integrations: [expressiveCode(), mdx(), sitemap(), robotsTxt()],
 })

@@ -7,12 +7,10 @@ const CARD_WIDTH = 2.36
 const CARD_HEIGHT = 3.4
 const CARD_DEPTH = 0.05
 const CORNER = 0.22
-/** From the end of the strap to the middle of the card. */
 const HANG = CARD_HEIGHT / 2 + 0.62
 
 const ROPE_POINTS = 12
 const ROPE_LENGTH = 1.7
-/** The strap is a reel. It pulls out this many times its length. */
 const MAX_STRETCH = 5
 const RIBBON_STEPS = 24
 const RIBBON_HALF_WIDTH = 0.17
@@ -28,18 +26,14 @@ interface Knot {
   before: THREE.Vector3
 }
 
-/** A photo badge on a stretchy strap. It lives in its own units; `group` places it in the scene. */
 export class Badge {
   readonly group = new THREE.Group()
-  /** Turns the card a little toward the cursor, from -1 to 1. */
   lookX = 0
-  /** Which way is down for it, sideways. A tilted phone changes this, from -1 to 1. */
   sway = 0
 
   private readonly card = new THREE.Group()
   private readonly body: THREE.Mesh
   private readonly ribbon: THREE.Mesh<THREE.BufferGeometry>
-  /** The strap, then one last knot in the middle of the card. */
   private readonly knots: Knot[] = Array.from({ length: ROPE_POINTS + 1 }, () => ({ at: new THREE.Vector3(), before: new THREE.Vector3() }))
   private readonly curve = new THREE.CatmullRomCurve3(this.knots.slice(0, ROPE_POINTS).map((knot) => knot.at))
   private readonly raycaster = new THREE.Raycaster()
@@ -99,7 +93,6 @@ export class Badge {
     return this.raycaster.intersectObject(this.body).length > 0
   }
 
-  /** `point` is in the badge's own units. */
   grab(point: THREE.Vector3) {
     const top = this.knots[ROPE_POINTS - 1].at
     const middle = this.knots[ROPE_POINTS].at
@@ -121,7 +114,6 @@ export class Badge {
     this.grip = null
   }
 
-  /** Turns it over. Without motion it is simply the other way round. */
   flip(instantly: boolean) {
     this.facing = this.facing ? 0 : Math.PI
     if (!instantly) return
@@ -177,7 +169,6 @@ export class Badge {
     this.card.quaternion.setFromUnitVectors(up, hang).multiply(new THREE.Quaternion().setFromAxisAngle(up, this.yaw))
     this.card.position.copy(top).addScaledVector(hang, -HANG)
 
-    // The strap twists with the card near its end, and thins as it stretches.
     const positions = this.ribbon.geometry.attributes.position as THREE.BufferAttribute
     const point = new THREE.Vector3()
     const side = new THREE.Vector3()
@@ -209,7 +200,6 @@ function pull(a: Knot, b: Knot, distance: number, weightA: number, weightB: numb
 }
 
 function drawn(width: number, height: number, draw: (context: CanvasRenderingContext2D) => void) {
-  // Phones show the badge at a third of the size.
   const scale = Math.min(innerWidth, innerHeight) < 600 ? 0.5 : 1
   const canvas = document.createElement('canvas')
   canvas.width = width * scale
@@ -228,7 +218,6 @@ const FACE_HEIGHT = Math.round((FACE_WIDTH * CARD_HEIGHT) / CARD_WIDTH)
 
 const BLACK = '#141416'
 
-/** Draws the mark in a square. */
 function stamp(context: CanvasRenderingContext2D, x: number, y: number, side: number, color: string) {
   context.save()
   context.translate(x, y)
@@ -239,7 +228,6 @@ function stamp(context: CanvasRenderingContext2D, x: number, y: number, side: nu
   context.restore()
 }
 
-/** Prints the portrait in one ink, as halftone dots. */
 function halftone(context: CanvasRenderingContext2D, photo: HTMLImageElement, x: number, y: number, side: number, ink: string, cell = 9) {
   const sheet = document.createElement('canvas')
   sheet.width = sheet.height = side
@@ -286,7 +274,6 @@ function write(
 const mono = (size: number) => `500 ${size}px GeistMono`
 const sans = (size: number) => `600 ${size}px Geist`
 
-/** One colour, one ink, the portrait as large as it goes. */
 function frontFace(photo: HTMLImageElement) {
   return drawn(FACE_WIDTH, FACE_HEIGHT, (context) => {
     context.fillStyle = CORAL
@@ -301,7 +288,6 @@ function frontFace(photo: HTMLImageElement) {
   })
 }
 
-/** A QR code for github.com/mkmah, one base-36 number per row. */
 const QR_ROWS =
   'juoan a5s1t ekeot eky8t el7x9 a6vk1 jvfy7 1ou8 eutfg fb12a 8nccb 8syjl hfs2f djwkq au7ej aytm9 bj94k 1grc juwyf a7iu1 ekzqs ekdsv ekqa5 a6drt jwcxr'
     .split(' ')
@@ -345,7 +331,6 @@ function cardFace(outline: THREE.Shape, map: THREE.Texture, envMap: THREE.Textur
   )
 }
 
-/** The black grip the strap ends in, a steel link, and a ring through the slot of the holder. */
 function fittings(envMap: THREE.Texture) {
   const steel = new THREE.MeshStandardMaterial({ color: '#c6c7cf', metalness: 1, roughness: 0.25, envMap, envMapIntensity: 1 })
   const plastic = new THREE.MeshPhysicalMaterial({ color: BLACK, roughness: 0.42, clearcoat: 0.3, envMap, envMapIntensity: 0.6 })
@@ -358,23 +343,19 @@ function fittings(envMap: THREE.Texture) {
   const link = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.02, 12, 40), steel)
   link.scale.y = 1.5
   link.position.y = top + 0.45
-  // It goes round the bar above the slot.
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.021, 12, 40), steel)
   ring.rotation.y = Math.PI / 2
   ring.position.y = top + SLOT + 0.095
   return new THREE.Group().add(grip, pin, link, ring)
 }
 
-/** How far above the card the slot for the strap is. */
 const SLOT = 0.155
 
-/** A black plastic frame with finger grips on both sides and a tab for the strap. */
 function holder(envMap: THREE.Texture) {
   const x = CARD_WIDTH / 2
   const y = CARD_HEIGHT / 2
   const rim = 0.075
   const frame = roundedCard(new THREE.Shape(), x + rim, y + rim, CORNER + 0.04)
-  // The window. It steps in at both sides, where the grips hold the card.
   const window = new THREE.Path()
   const inner = x - 0.012
   const [gripTop, gripBottom, gripIn] = [0.62, -0.42, inner - 0.12]

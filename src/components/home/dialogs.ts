@@ -1,7 +1,6 @@
 import { CV_LINES } from '~/data/profile'
 import { searchCv } from '~/lib/cvSearch'
 
-/** Opens "More projects" and "Ask my CV". Returns a way to open one by its id. */
 export function mountDialogs(signal: AbortSignal) {
   const open = (id: string) => {
     const dialog = document.getElementById(id) as HTMLDialogElement
@@ -17,7 +16,6 @@ export function mountDialogs(signal: AbortSignal) {
         open(opener.dataset.open ?? 'ask')
         if (opener.dataset.open === 'tools') pointAt(opener.dataset.group)
       } else if (target.closest('[data-close], dialog a[href^="#"]') || target.tagName === 'DIALOG') {
-        // A click on the dialog itself, and not on anything in it, is a click beside it.
         target.closest('dialog')!.close()
       }
     },
@@ -28,7 +26,6 @@ export function mountDialogs(signal: AbortSignal) {
   return open
 }
 
-/** Shows one group of tools brighter than the others, or all of them alike. */
 function pointAt(group?: string) {
   document.querySelectorAll('#tools > ul > li').forEach((item, i) => {
     item.classList.toggle('on', String(i) === group)

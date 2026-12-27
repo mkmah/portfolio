@@ -1,8 +1,5 @@
-/** What Manoj has worked with and on. Facts come from the 2026 CV. */
-
 export const PIPELINE = { sensors: 10_000, readingsPerSecond: 10_000 }
 
-/** Every second part of a `line` is one of the tools. */
 export const SKILLS = [
   {
     name: 'AI',
@@ -61,7 +58,6 @@ export const MORE_PROJECTS = [
   },
 ]
 
-/** Every line of the CV that Ask my CV can quote. One fur ball each. */
 export const CV_LINES: { from: string; text: string }[] = [
   {
     from: 'Newpage, Senior AI Engineer',
@@ -110,7 +106,6 @@ export const CV_LINES: { from: string; text: string }[] = [
     from: 'Quartic.ai, Frontend Developer',
     text: 'Built web applications in React and Redux, and improved First Contentful Paint by 40%.',
   },
-  // The tools are not on the CV.
   ...SKILLS.filter((group) => group.name !== 'Tools').map((group) => ({ from: `Skills, ${group.name}`, text: group.items.join(', ') })),
   { from: 'Education', text: 'Master of Computer Applications, 2015 to 2018, Odisha University of Technology and Research, Bhubaneswar.' },
 ]

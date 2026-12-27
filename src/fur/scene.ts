@@ -13,33 +13,22 @@ import { castShadow, shadowPlane } from './shadow'
 import { Strands, STRIDE, type Coat } from './strands'
 
 const FIELD_OF_VIEW = 24
-/** At this distance the screen is exactly 2 units tall. */
 const CAMERA_DISTANCE = 1 / Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2))
 const BADGE_DEPTH = 0.42
 const INTRO_SECONDS = 2.1
-/** Milliseconds a frame may spend growing shapes, and what it may spend when the reader is waiting for one. */
-const GROW_BUDGET = 7
-const GROW_BUDGET_WAITING = 13
-/**
- * Milliseconds between frames. While something happens that is 60 a second, also on screens that could do 120.
- * The wind alone is slow enough for 30. Both leave a little slack, because frames never come exactly on time.
- */
-const BUSY_GAP = 10
-const CALM_GAP = 29
-/** How long the wind goes on after the last thing that happened, and how long it takes to drop, in milliseconds. */
-const LINGER = 6000
-const LINGER_SMALL = 200
-const DROP = 900
-/** Shapes that are grown ahead of the reader. */
-const AHEAD = 2
-/** Pixels a press may wander and still be a tap. */
-const TAP_SLOP = 9
+const GROW_BUDGET_MS = 7
+const GROW_BUDGET_WAITING_MS = 13
+const BUSY_GAP_MS = 10
+const CALM_GAP_MS = 29
+const LINGER_MS = 6000
+const LINGER_SMALL_MS = 200
+const WIND_DROP_MS = 900
+const IGNORED_HEIGHT_CHANGE_PX = 120
+const SHAPES_AHEAD = 2
+const TAP_SLOP_PX = 9
 const LAST = STAGES.length - 1
-/** A shape keeps this height, where the screen is 2, even when the words leave less. */
-const LEAST_HEIGHT = 0.5
-/** How much of the screen's width a shape may take, where 2 is all of it. */
+const LEAST_SHAPE_HEIGHT = 0.5
 const BREADTH: Partial<Record<Stage, number>> = { pipeline: 1.4 }
-/** On a phone the agent leaves room for the names beside its ring. */
 const BREADTH_TALL: Partial<Record<Stage, number>> = { pipeline: 1.5, mind: 1.54 }
 const at = (stage: Stage) => STAGES.indexOf(stage)
 
@@ -49,37 +38,26 @@ const smooth = (value: number, from: number, to: number) => THREE.MathUtils.smoo
 const mix = THREE.MathUtils.lerp
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
-/** The two lettered sheets fill the whole screen. */
 const isSheet = (stage: Stage) => stage === 'hero' || stage === 'contact'
-/** Chapters that face the viewer, because their eyes do. */
 const FACING = new Set<Stage>(['hero', 'team', 'mind', 'otto', 'contact'])
 
 export interface SceneOptions {
   canvas: HTMLCanvasElement
   photo: HTMLImageElement
-  /** The tall element whose scroll drives the story. Its first child is pinned. */
   track: HTMLElement
   dark: boolean
-  /** Reduced motion. Nothing moves by itself and shapes swap instead of morphing. */
   still: boolean
-  /** The pixels between a chapter's headline and its text, where its shape goes. Without `left` and `right` it is centred. */
   roomFor(stage: Stage): { top: number; bottom: number; left?: number; right?: number }
-  /** Whether something lies over the scene, so drawing it is a waste. */
   isCovered(): boolean
-  /** The phone took the GPU away twice, so it can't carry the scene. */
   onGiveUp(): void
   onFrame(scene: Scene): void
 }
 
-/** One coat of fur that turns into every chapter of the story, under one camera that never cuts. */
 export class Scene {
   readonly pipeline = new Pipeline()
-  /** Lit parts, set from the page. They ease toward these. */
   readonly lights = new Float32Array(GROUPS)
   time = 0
-  /** Where the story is, as a chapter number with a fraction. */
   progress = 0
-  /** Where the edge between two chapters' colours is, as a share of the screen's width. It starts below 0 and ends above 1. */
   wave = 0
 
   private readonly renderer: THREE.WebGLRenderer
@@ -88,7 +66,6 @@ export class Scene {
   private readonly brush = new Brush()
   private readonly strands: Strands
   private readonly badge: Badge
-  /** The lead's eyes, which become the mind's and then Otto's. */
   private readonly eyes = new Eyes()
   private readonly crew = Array.from({ length: 5 }, () => new Eyes('#10251d', false))
   private readonly pace = new Pace()
@@ -98,9 +75,7 @@ export class Scene {
   private readonly abort = new AbortController()
   private readonly small = min(innerWidth, innerHeight) < 600
 
-  /** The chapters whose shapes are grown. They always form one unbroken run. */
   private readonly grown = new Set<number>()
-  /** The first and last of that run, in the order they are drawn, because the next shape is paired with one of them. */
   private readonly ends = new Map<number, Coat>()
   private growing: Generator<void> | null = null
   private sizes: Size[] = []
@@ -123,11 +98,8 @@ export class Scene {
   private pressed: { x: number; y: number } | null = null
   private intro: number
   private last = performance.now()
-  /** Until then every frame counts. */
   private busyUntil = 0
-  /** Until then half of them will do. After it the wind drops and nothing is drawn, so a phone in the hand stays cool. */
   private calmUntil = 0
-  /** 1 while the wind blows, and 0 when everything stands still. */
   private wind = 1
   private wasBusy = false
   private frameId = 0
@@ -169,19 +141,16 @@ export class Scene {
     this.redraw()
   }
 
-  /** Shows a change. With reduced motion that takes one frame. */
   redraw() {
     if (this.options.still) this.start()
     else this.wake()
   }
 
-  /** Draws every frame for a while. */
   wake(milliseconds = 600) {
     this.busyUntil = max(this.busyUntil, performance.now() + milliseconds)
-    this.stir(milliseconds + (this.small ? LINGER_SMALL : LINGER))
+    this.stir(milliseconds + (this.small ? LINGER_SMALL_MS : LINGER_MS))
   }
 
-  /** Keeps things moving gently for a while. */
   private stir(milliseconds: number) {
     this.calmUntil = max(this.calmUntil, performance.now() + milliseconds)
     this.start()
@@ -193,7 +162,6 @@ export class Scene {
     this.frameId = requestAnimationFrame((now) => this.frame(now))
   }
 
-  /** Plays the story through to a chapter. */
   travel(stage: Stage) {
     const { track, still } = this.options
     const toY = track.offsetTop + (at(stage) / LAST) * this.span
@@ -207,9 +175,7 @@ export class Scene {
     this.wake()
   }
 
-  /** Leans everything the way a phone is held. Both run from -1 to 1. */
   lean(x: number, y: number) {
-    // A hand is never quite still. Only the badge is worth waking up for.
     if (this.progress < 0.5 && hypot(this.mouse.x - x, this.mouse.y - y) > 0.04) this.stir(500)
     else if (!this.frameId) return
     this.mouse.set(x, y)
@@ -217,7 +183,6 @@ export class Scene {
     this.badge.sway = x * 0.6
   }
 
-  /** Where a point of a chapter's shape is on screen, in pixels. */
   place(stage: Stage, point: Point): [x: number, y: number] {
     const { x, y } = new THREE.Vector3(...point).applyMatrix4(this.matrices[at(stage)]).project(this.camera)
     return [((x + 1) / 2) * this.width, ((1 - y) / 2) * this.height]
@@ -234,8 +199,6 @@ export class Scene {
     this.renderer.dispose()
   }
 
-  // ---- Layout
-
   private get span() {
     return this.options.track.offsetHeight - this.height
   }
@@ -244,8 +207,7 @@ export class Scene {
     const { canvas } = this.options
     const width = document.documentElement.clientWidth
     const height = canvas.getBoundingClientRect().height
-    // Phones change height while their toolbars slide. That is no reason to grow everything again.
-    if (width === this.width && abs(height - this.height) < 120) return
+    if (width === this.width && abs(height - this.height) < IGNORED_HEIGHT_CHANGE_PX) return
     this.width = width
     this.height = height
     this.aspect = width / height
@@ -264,7 +226,7 @@ export class Scene {
     this.grown.clear()
     this.ends.clear()
     this.growing = null
-    for (const _ of this.growStage(this.progress)); // the first one can't wait
+    for (const _ of this.growStage(this.progress));
     this.redraw()
   }
 
@@ -272,7 +234,6 @@ export class Scene {
     return min(devicePixelRatio, this.small ? 2 : 1.5) * this.pixels
   }
 
-  /** Gives every shape the room its text leaves it. */
   private fit() {
     const unit = 2 / this.height
     const { aspect } = this
@@ -286,12 +247,14 @@ export class Scene {
       const tall = aspect < 0.8
       const breadth = (tall ? BREADTH_TALL : BREADTH)[stage] ?? (tall ? 1.8 : 1.5)
       const beside = left !== undefined && right !== undefined
-      this.sizes[i] = { width: beside ? (right - left) * unit : aspect * breadth, height: max(LEAST_HEIGHT, (bottom - top) * unit), aspect }
+      this.sizes[i] = {
+        width: beside ? (right - left) * unit : aspect * breadth,
+        height: max(LEAST_SHAPE_HEIGHT, (bottom - top) * unit),
+        aspect,
+      }
       this.centres[i] = { x: beside ? ((left + right) / 2) * unit - aspect : 0, y: 1 - ((top + bottom) / 2) * unit }
     })
   }
-
-  // ---- Growing. Each shape is paired with the one beside it, so they grow outward from where the reader is.
 
   private *growStage(index: number): Generator<void> {
     const stage = STAGES[index]
@@ -322,7 +285,6 @@ export class Scene {
     yield
     this.strands.finish(index, spacing, this.renderer)
     yield
-    // The layers are pulled apart, so one flat shadow can't belong to them.
     if (!isSheet(stage) && stage !== 'layers') castShadow(this.shadows[index], forms, size.width, size.height)
     this.grown.add(index)
     this.ends.set(index, drawn)
@@ -335,10 +297,9 @@ export class Scene {
     return { first: min(...indexes), last: max(...indexes) }
   }
 
-  /** The next shape to grow, or null when enough of them are there. */
   private nextToGrow(target: number) {
     const { first, last } = this.reach
-    const forward = min(LAST, Math.ceil(target) + AHEAD) - last
+    const forward = min(LAST, Math.ceil(target) + SHAPES_AHEAD) - last
     const back = first - max(0, floor(target) - 1)
     if (forward <= 0 && back <= 0) return null
     return forward > 0 && (forward >= back || target > last) ? last + 1 : first - 1
@@ -347,7 +308,7 @@ export class Scene {
   private growAhead(target: number) {
     const { first, last } = this.reach
     const waiting = target > last || target < first
-    const deadline = performance.now() + (waiting ? GROW_BUDGET_WAITING : GROW_BUDGET)
+    const deadline = performance.now() + (waiting ? GROW_BUDGET_WAITING_MS : GROW_BUDGET_MS)
     while (performance.now() < deadline) {
       if (!this.growing) {
         const next = this.nextToGrow(target)
@@ -358,13 +319,10 @@ export class Scene {
     }
   }
 
-  // ---- Input
-
   private listen() {
     const { signal } = this.abort
     const { canvas, track } = this.options
     const pin = track.firstElementChild as HTMLElement
-    // Without this a lost GPU leaves a white box over the page. three.js draws again when it comes back.
     let losses = 0
     canvas.addEventListener(
       'webglcontextlost',
@@ -384,9 +342,8 @@ export class Scene {
     )
 
     addEventListener('resize', () => this.resize(), { signal })
-    // A dialog that closes uncovers the scene. The event doesn't bubble.
+    // The event doesn't bubble.
     document.addEventListener('close', () => this.redraw(), { signal, capture: true })
-    // A browser may have dropped the picture of a page that was away.
     document.addEventListener('visibilitychange', () => !document.hidden && this.redraw(), { signal })
     addEventListener('scroll', () => this.redraw(), { signal, passive: true })
     for (const type of ['wheel', 'touchstart'] as const) addEventListener(type, () => this.endJourney(), { signal, passive: true })
@@ -394,7 +351,6 @@ export class Scene {
     addEventListener(
       'pointermove',
       (event) => {
-        // A finger scrolls. Only a mouse, or a finger that holds the badge, points.
         if (event.pointerType === 'touch' && !this.badge.isHeld) return
         this.wake()
         this.hasPointer = event.pointerType === 'mouse'
@@ -427,14 +383,13 @@ export class Scene {
       if (!this.badge.isHeld || !this.pressed) return
       this.badge.release()
       this.wake(2500)
-      const tapped = event.type === 'pointerup' && hypot(event.clientX - this.pressed.x, event.clientY - this.pressed.y) < TAP_SLOP
+      const tapped = event.type === 'pointerup' && hypot(event.clientX - this.pressed.x, event.clientY - this.pressed.y) < TAP_SLOP_PX
       if (tapped) {
         this.badge.flip(this.options.still)
         this.redraw()
       }
       pin.classList.remove('is-grabbing')
     }
-    // Only a click counts as a tap when a browser is asked for something, so the page hears about it from here.
     pin.addEventListener('click', (event) => this.isOnBadge(event as PointerEvent) && track.dispatchEvent(new Event('badge-tap')), {
       signal,
     })
@@ -460,8 +415,6 @@ export class Scene {
     return new THREE.Vector3((x - position.x) / scale.x, (y - position.y) / scale.x, 0)
   }
 
-  // ---- Every frame
-
   private frame(now: number) {
     const { still } = this.options
     cancelAnimationFrame(this.frameId)
@@ -473,7 +426,7 @@ export class Scene {
       const isBusy = this.intro < 1 || this.journey !== null || now < this.busyUntil
       const isAwake = isBusy || now < this.calmUntil || this.wind > 0
       if (isAwake || isGrowing) this.frameId = requestAnimationFrame((next) => this.frame(next))
-      if (now - this.last < (isBusy ? BUSY_GAP : CALM_GAP)) return
+      if (now - this.last < (isBusy ? BUSY_GAP_MS : CALM_GAP_MS)) return
       if (isBusy && this.wasBusy && !isGrowing) this.keepPace(now - this.last)
       this.wasBusy = isBusy
       if (!isAwake) {
@@ -485,7 +438,7 @@ export class Scene {
     this.last = now
     if (!still) {
       const goal = now < this.calmUntil ? 1 : 0
-      this.wind = clamp(this.wind + (goal ? dt * 4 : (-dt * 1000) / DROP), 0, 1)
+      this.wind = clamp(this.wind + (goal ? dt * 4 : (-dt * 1000) / WIND_DROP_MS), 0, 1)
       this.time += dt * this.wind
     }
 
@@ -524,7 +477,6 @@ export class Scene {
   }
 
   private follow(target: number, dt: number) {
-    // A shape that isn't grown yet can't be shown, so the story waits at the last one that is.
     const { first, last } = this.reach
     const goal = clamp(target, first, last)
     if (this.options.still) this.progress = goal
@@ -536,7 +488,6 @@ export class Scene {
     this.from = min(LAST - 1, floor(this.progress))
     this.to = this.from + 1
     const between = this.progress - this.from
-    // The page and its layers share a front, so it is there before the others slide out from behind it.
     const isOpening = STAGES[this.to] === 'layers'
     this.morph = isOpening ? smooth(between, 0.1, 0.44) : smooth(between, 0.2, 0.82)
     this.wave = -0.1 + 1.25 * (isOpening ? smooth(between, 0.1, 0.4) : smooth(between, 0.26, 0.7))
@@ -554,7 +505,6 @@ export class Scene {
     this.options.track.classList.remove('travelling')
   }
 
-  /** How much of what is on screen belongs to a chapter. */
   weight(stage: Stage) {
     const index = at(stage)
     return index === this.from ? 1 - this.morph : index === this.to ? this.morph : 0
@@ -580,7 +530,6 @@ export class Scene {
     this.centre.x = mix(this.centres[from].x, this.centres[to].x, glide)
     this.centre.y = mix(this.centres[from].y, this.centres[to].y, glide) + sin(this.time * 1.4) * 0.01 * this.weight('mind')
 
-    // The layers slide out from behind the page, and the agent's ring turns as it leaves.
     const open = smooth(progress - at('layers'), -0.62, -0.02)
     const spin = -smooth(progress - at('mind'), 0.12, 0.95) * 1.4
     for (const i of [from, to]) {
@@ -645,7 +594,6 @@ export class Scene {
     const shown =
       progress < at('team') ? smooth(this.weight('team'), 0.8, 0.97) : progress > at('otto') ? smooth(this.weight('otto'), 0.55, 0.95) : 1
     this.eyes.update({ ...common, x, y, size, shown })
-    // A ball bulges more than Otto does.
     this.eyes.group.position.z = (1 - smooth(progress, at('mind') + 0.3, at('mind') + 0.85)) * size * 0.12
 
     this.crew.forEach((eyes, i) => {
@@ -656,12 +604,11 @@ export class Scene {
     })
   }
 
-  /** The badge is pulled up and out as the story starts. */
   private hangBadge(dt: number) {
     const gone = smooth(this.progress, 0.12, 0.75)
     const { group, position } = this.badge
-    const card = this.strands.uniforms.uCard.value
-    card.z = 0
+    const { uCardAt, uCardShade, uCardHalfHeight } = this.strands.uniforms
+    uCardShade.value = 0
     group.visible = gone < 1
     if (!group.visible) return
     const tall = this.aspect < 0.8
@@ -669,10 +616,11 @@ export class Scene {
     group.scale.setScalar(scale)
     group.position.set(this.aspect * (tall ? 0.4 : 0.34), (tall ? 1.09 : 1.18) + gone * 2.1, BADGE_DEPTH)
     if (!this.options.still) this.badge.step(dt)
-    // The dent it leaves in the coat is seen past it, so it sits a little further out.
     const nearer = CAMERA_DISTANCE / (CAMERA_DISTANCE - BADGE_DEPTH)
     const x = (group.position.x + position.x * scale) * nearer + 0.03
     const y = (group.position.y + position.y * scale) * nearer - 0.05
-    card.set(x, y, this.weight('hero') * 0.9, scale * 1.95)
+    uCardAt.value.set(x, y)
+    uCardShade.value = this.weight('hero') * 0.9
+    uCardHalfHeight.value = scale * 1.95
   }
 }

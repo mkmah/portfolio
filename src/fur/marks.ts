@@ -1,6 +1,5 @@
 import { TONE } from './coats'
 
-/** Official marks as outlines, the same ones the page shows beside each name. */
 export interface Mark {
   box: [width: number, height: number]
   parts: [outline: string, tone: number][]

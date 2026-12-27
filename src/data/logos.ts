@@ -10,10 +10,6 @@ export type Skill = (typeof SKILLS)[number]['items'][number]
 
 const SETS: Record<string, IconifyJSON> = { logos: icons, simple, ph: phosphor, brand }
 
-/**
- * `brand` holds current marks the icon sets lack, taken from each project's own site or repository.
- * Coloured logos come from `logos`. One-colour logos take a brand colour, or the text colour when the brand is black.
- */
 const LOGOS: Record<Skill, [icon: string, color?: string]> = {
   'AI agents': ['ph:robot-fill'],
   'RAG': ['ph:books-fill'],
@@ -70,7 +66,6 @@ const LOGOS: Record<Skill, [icon: string, color?: string]> = {
 
 export const logoOf = (skill: Skill) => iconOf(...LOGOS[skill])
 
-/** The icon as inline SVG, one line of text tall. */
 export function iconOf(icon: string, color?: string) {
   const [set, name] = icon.split(':')
   const data = getIconData(SETS[set], name)

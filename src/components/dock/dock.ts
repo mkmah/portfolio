@@ -1,16 +1,14 @@
-/** Draws the dock's marker, a small pill of fur that slides, leans and stretches between links. */
 import { switchTheme } from './theme'
 
 const STRANDS = 7000
 const SEGMENTS = 3
-/** The canvas reaches this far past the dock, so hair can stick out. */
 const BLEED = 14
 const STIFFNESS = 190
 const DAMPING = 21
 
 const vertexShader = /* glsl */ `#version 300 es
 precision highp float;
-in vec2 corner; // side of the ribbon, distance from root to tip
+in vec2 corner;
 uniform vec2 uCanvas, uCentre, uSize;
 uniform float uLean, uShown, uTime;
 uniform vec3 uRoot, uTip, uWarm;
@@ -22,7 +20,6 @@ void main() {
   float r1 = hash(id + .3), r2 = hash(id * 1.3 + 4.);
   float radius = uSize.y * .5;
   vec2 at = (even - .5) * uSize;
-  // Pull the corners in to a pill.
   float straight = uSize.x * .5 - radius;
   float past = max(0., abs(at.x) - straight);
   at.y *= sqrt(max(0., 1. - (past * past) / (radius * radius)));
@@ -47,7 +44,6 @@ out vec4 color;
 void main() { color = vec4(vColor, 1.); }`
 
 const LOOKS = {
-  // The marker takes the page's ink, so the link on it can take the page's background.
   light: { root: [0.02, 0.02, 0.03], tip: [0.13, 0.13, 0.16], warm: [1, 0.37, 0.18] },
   dark: { root: [0.72, 0.68, 0.62], tip: [1, 0.98, 0.94], warm: [1, 0.58, 0.25] },
 }
@@ -84,7 +80,6 @@ export function mountDock(dock: HTMLElement) {
   const themeButton = dock.querySelector('button')!
   themeButton.addEventListener('click', () => switchTheme(themeButton), { signal })
 
-  // The home page says which chapter is on screen.
   document.addEventListener(
     'chapter',
     (event) => {
@@ -184,7 +179,6 @@ export function mountDock(dock: HTMLElement) {
 
   const theme = new MutationObserver(wear)
   theme.observe(document.documentElement, { attributeFilter: ['class'] })
-  // Fonts and styles can still change the links after a page swap.
   const size = new ResizeObserver(fit)
   size.observe(dock)
   fit()

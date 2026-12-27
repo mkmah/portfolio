@@ -1,3 +1,2 @@
-# exclude formatting
-pnpm-lock.yaml
+bun.lock
 *.md

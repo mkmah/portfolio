@@ -31,8 +31,7 @@ export const remarkPlugins = [
         },
       },
       link: {
-        // faviconSourceUrl: 'https://icon.horse/icon/{domain}',// 1000/month 国内建议使用
-        faviconSourceUrl: 'https://www.google.com/s2/favicons?domain={domain}&sz=128', // recommended ✨
+        faviconSourceUrl: 'https://www.google.com/s2/favicons?domain={domain}&sz=128',
         imgProps: () => {
           const props: ReturnType<PropertiesFromTextDirective> = {
             'aria-hidden': 'true',
@@ -45,7 +44,6 @@ export const remarkPlugins = [
       },
       video: {
         platforms: {
-          // 禁止自动播放，避免干扰
           bilibili: 'https://player.bilibili.com/player.html?bvid={id}&autoplay=0',
         },
       },

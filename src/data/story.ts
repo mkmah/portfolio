@@ -1,15 +1,11 @@
 import type { Stage } from '~/fur/shapes'
 
-/** The home page, one chapter at a time. Facts come from the 2026 CV. */
 export interface Chapter {
   stage: Stage
-  /** The dock link this chapter belongs to. */
   section?: 'career' | 'skills' | 'projects' | 'contact'
   kicker?: string
   title: string
-  /** What stands between asterisks is set stronger. */
   text?: string
-  /** Names for parts of the sculpture, in the order `labelPoints` gives them. */
   labels?: { name: string; detail?: string }[]
   link?: { label: string; href: string }
 }

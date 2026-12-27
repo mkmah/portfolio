@@ -1,6 +1,5 @@
-import type { AnalyticsConfig, CommentConfig, PhotosConfig, PostConfig, Site, SocialLink, TagsConfig } from '~/types'
+import type { AnalyticsConfig, CommentConfig, PostConfig, Site, SocialLink, TagsConfig } from '~/types'
 
-//--- Readme Page Config ---
 export const SITE: Site = {
   title: 'Manoj Kumar Maharana',
   description:
@@ -13,7 +12,6 @@ export const SITE: Site = {
   transition: false,
 }
 
-// get icon https://icon-sets.iconify.design/
 export const SOCIAL_LINKS: SocialLink[] = [
   {
     name: 'github',
@@ -42,7 +40,6 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
 ]
 
-//--- Posts Page Config ---
 export const POSTS_CONFIG: PostConfig = {
   title: 'Blog',
   description: 'Posts by Manoj Kumar Maharana',
@@ -82,23 +79,12 @@ export const COMMENT_CONFIG: CommentConfig = {
 
 export const TAGS_CONFIG: TagsConfig = {
   title: 'Tags',
-  description: 'All tags of Posts',
+  description: 'Every topic on the blog',
   introduce: 'Everything I write about, by topic.',
-}
-
-export const PHOTOS_CONFIG: PhotosConfig = {
-  title: 'Photos',
-  description: 'Here I will record some photos taken in daily life.',
-  introduce: 'Here I will record some photos taken in daily life.',
 }
 
 export const ANALYTICS_CONFIG: AnalyticsConfig = {
   vercount: {
     enabled: true,
-  },
-  umami: {
-    enabled: false,
-    websiteId: 'Your websiteId in umami',
-    serverUrl: 'https://cloud.umami.is/script.js',
   },
 }

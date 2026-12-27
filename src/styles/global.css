@@ -1,20 +1,15 @@
-/* ===== 导入依赖 ===== */
 @import 'tailwindcss';
 @import './tokens.css';
 @plugin "@tailwindcss/typography";
 @plugin "@iconify/tailwind4";
 
-/* ===== 暗色模式配置 ===== */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ===== 主题变量 ===== */
 @theme {
-  /* 字体系统 */
   --font-serif: var(--font-sans);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* 颜色系统 */
   --color-border: hsl(var(--border));
   --color-ring: hsl(var(--ring));
   --color-background: var(--page);
@@ -34,33 +29,26 @@
   --color-scrollbar-bg: hsl(var(--scrollbar-bg));
 }
 
-/* ===== 颜色变量 ===== */
 @layer base {
   :root {
-    /* 字体族 */
-    --font-sans: 'Geist', 'ShangguSansSC-VF', ui-sans-serif, system-ui, sans-serif;
-    --font-geist-mono: 'GeistMono', 'Input Mono', 'Fira Code', 'ShangguSansSC-VF', monospace;
+    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+    --font-geist-mono: 'GeistMono', 'Input Mono', 'Fira Code', monospace;
 
-    /* 交互状态 */
     --accent: 228 13% 88%;
     --accent-foreground: 240 8% 7%;
 
-    /* 弱化元素 */
     --muted: 228 13% 89%;
     --border: 228 11% 84%;
     --ring: 240 8% 7%;
 
-    /* 标签系统 */
     --tag-bg: 0 0% 100%;
     --tag-bg-hover: 228 13% 86%;
     --tag-border: 228 11% 87%;
     --tag-text: 230 6% 32%;
 
-    /* 滚动条 */
     --scrollbar: 228 8% 74%;
     --scrollbar-bg: 228 14% 93%;
 
-    /* 布局宽度变量 */
     --layout-width: 48rem;
     --layout-half-width: calc(var(--layout-width) / 2);
     --layout-change-width: 136rem;
@@ -72,12 +60,10 @@
     }
   }
 
-  /* 全局布局宽度工具类 */
   .global-layout-width {
     max-width: var(--layout-width);
   }
 
-  /* 暗色模式变量 */
   .dark {
     --accent: 160 32% 22%;
     --accent-foreground: 0 0% 98%;
@@ -93,7 +79,6 @@
   }
 }
 
-/* ===== 基础样式 ===== */
 @layer base {
   * {
     @apply border-border;
@@ -113,7 +98,6 @@
     @apply min-h-screen bg-background text-foreground;
   }
 
-  /* 标题样式 */
   h1,
   h2,
   h3,
@@ -123,20 +107,16 @@
     @apply font-serif font-semibold;
   }
 
-  /* 链接样式 */
   a {
     @apply underline-offset-4;
   }
 
-  /* 工具类 */
   .pro {
     @apply prose prose-zinc dark:prose-invert;
   }
 }
 
-/* ===== 动画效果 ===== */
 @layer base {
-  /* 淡入上升动画 */
   .fade-up {
     opacity: 0;
     transform: translateY(2rem);
@@ -166,8 +146,6 @@
   }
 }
 
-/* ===== 滚动条样式 ===== */
-/* Firefox */
 @supports (scrollbar-width: auto) {
   * {
     scrollbar-width: auto;
@@ -175,7 +153,6 @@
   }
 }
 
-/* Webkit */
 @supports selector(::-webkit-scrollbar) {
   ::-webkit-scrollbar {
     width: 8px;
@@ -204,8 +181,6 @@
   display: none;
 }
 
-/* ===== 搜索样式 ===== */
-/* 隐藏搜索框清除按钮 */
 #search-input::-webkit-search-decoration,
 #search-input::-webkit-search-cancel-button,
 #search-input::-webkit-search-results-button,
@@ -223,7 +198,6 @@ input[type='search']::-moz-search-cancel-button {
   display: none;
 }
 
-/* 搜索结果容器与条目样式（优化） */
 #search-results {
   padding: 0.25rem;
 }
@@ -238,11 +212,9 @@ input[type='search']::-moz-search-cancel-button {
     color 0.18s ease;
 }
 
-/* 连续主结果之间增加轻微的垂直间距 */
 .search-results-item:not(.sub-result) + .search-results-item:not(.sub-result) {
   margin-top: 0.375rem;
 }
-/* 子结果结束到下一个主结果的过渡间距 */
 .search-results-item.sub-result + .search-results-item:not(.sub-result) {
   margin-top: 0.5rem;
 }
@@ -309,7 +281,6 @@ input[type='search']::-moz-search-cancel-button {
   font-weight: 600;
 }
 
-/* 搜索面板动画 */
 .search-panel-show {
   animation: searchPanelShow 0.3s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
 }
@@ -323,25 +294,4 @@ input[type='search']::-moz-search-cancel-button {
     opacity: 1;
     transform: translate(0%, 0);
   }
-}
-
-/* ===== 工具类 ===== */
-.perspective-1000 {
-  perspective: 1000px;
-}
-
-/* 时间线滑入动画 */
-@keyframes slide-down {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0px);
-  }
-}
-
-.animate-slide-down {
-  animation: slide-down 0.3s ease-out forwards;
 }

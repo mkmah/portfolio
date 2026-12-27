@@ -2,9 +2,7 @@
 @import 'rehype-callouts/theme/vitepress';
 @import url('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css');
 
-/* ===== CSS自定义属性 (现代化设计) ===== */
 :root {
-  /* 颜色系统 - 使用 light-dark() 函数 */
   --color-text-primary: var(--ink);
   --color-text-secondary: color-mix(in srgb, var(--ink) 86%, var(--page));
   --color-text-muted: var(--quiet);
@@ -13,25 +11,20 @@
   --color-link-hover: var(--spark);
   --color-anchor: var(--spark);
 
-  /* 背景颜色 */
   --color-bg-inline-code: color-mix(in srgb, var(--ink) 9%, transparent);
   --color-text-inline-code: var(--ink);
   --color-bg-polaroid: #ffffff;
 
-  /* 边框颜色 */
   --color-border-light: hsl(var(--border));
   --color-border-medium: light-dark(#555, #555);
   --color-border-blockquote: hsl(var(--border));
 
-  /* 阴影 */
   --shadow-polaroid: 0 5px 15px rgb(0 0 0 / 0.15);
   --shadow-polaroid-hover: 0 8px 20px rgb(0 0 0 / 0.2);
   --shadow-polaroid-dark: 0 5px 15px rgb(0 0 0 / 0.3);
 
-  /* 字体 */
   --font-family-handwritten: 'Comic Sans MS', cursive;
 
-  /* 间距系统 */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 1rem;
@@ -40,28 +33,23 @@
   --space-2xl: 2.5rem;
   --space-3xl: 3rem;
 
-  /* 圆角 */
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
 
-  /* 动画 */
   --transition-fast: 0.3s ease;
   --transition-medium: 0.3s ease-in-out;
 }
 
-/* ===== 基础样式重置 ===== */
 .markdown {
   color: var(--color-text-secondary);
   font-size: 1.125rem;
   line-height: 1.7;
   letter-spacing: -0.008em;
 
-  /* 现代文本换行 */
   & :is(p, li, blockquote) {
     text-wrap: wrap;
   }
 
-  /* 移除默认边距 */
   & > :first-child {
     margin-block-start: 0;
   }
@@ -70,7 +58,6 @@
   }
 }
 
-/* ===== 标题样式 (使用逻辑属性) ===== */
 .markdown {
   & :is(h1, h2, h3, h4, h5, h6) {
     color: var(--color-heading);
@@ -79,7 +66,6 @@
     letter-spacing: -0.035em;
     scroll-margin-top: 6rem;
 
-    /* 统一的标题锚点样式 */
     &:is(:hover, :focus) .header-anchor {
       opacity: 0.6;
     }
@@ -109,12 +95,10 @@
     line-height: 1.4;
   }
 
-  /* 连续标题间距优化 */
   & :is(h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h5, h6) {
     margin-block-start: 0.75em;
   }
 
-  /* 层级递进标题（更紧密） */
   & h1 + h2,
   & h2 + h3,
   & h3 + h4,
@@ -123,7 +107,6 @@
     margin-block-start: 0.5em;
   }
 
-  /* 同级标题（稍宽松） */
   & h2 + h2,
   & h3 + h3,
   & h4 + h4 {
@@ -131,7 +114,6 @@
   }
 }
 
-/* ===== 文本内容样式 ===== */
 .markdown {
   & p {
     margin-block: 1.25em;
@@ -148,7 +130,6 @@
     font-size: 1.05em;
   }
 
-  /* 链接样式 */
   & a:not(.card-github) {
     color: var(--color-link);
     text-decoration: none;
@@ -159,14 +140,12 @@
       border-block-end-color: var(--color-border-medium);
     }
 
-    /* 代码链接 */
     & code {
       color: inherit;
     }
   }
 }
 
-/* ===== 列表样式 (现代化伪元素) ===== */
 .markdown {
   & :is(ol, ul) {
     margin-block: 1.25em;
@@ -179,7 +158,6 @@
     padding-inline-start: 1.75em;
   }
 
-  /* 有序列表 */
   & ol > li::before {
     content: counter(list-item) '.';
     position: absolute;
@@ -187,7 +165,6 @@
     font-weight: 400;
   }
 
-  /* 无序列表 */
   & ul > li::before {
     content: '';
     position: absolute;
@@ -200,13 +177,11 @@
     opacity: 0.8;
   }
 
-  /* 嵌套列表 */
   & :is(ul, ol) :is(ul, ol) {
     margin-block: 0.75em;
   }
 }
 
-/* ===== 任务列表 ===== */
 .markdown {
   & ul.contains-task-list {
     padding-inline-start: 0;
@@ -238,7 +213,6 @@
   }
 }
 
-/* ===== 引用块样式 ===== */
 .markdown {
   & blockquote {
     font-weight: 500;
@@ -269,9 +243,7 @@
   }
 }
 
-/* ===== 代码样式 ===== */
 .markdown {
-  /* 行内代码 */
   & :where(code):not(:where(pre *, a *)) {
     background-color: var(--color-bg-inline-code);
     color: var(--color-text-inline-code);
@@ -283,7 +255,6 @@
     font-weight: 500;
   }
 
-  /* 代码块 */
   & pre {
     overflow-x: auto;
     font-size: 0.9375em;
@@ -310,7 +281,6 @@
   }
 }
 
-/* ===== 图片和媒体样式 ===== */
 .markdown {
   & img {
     margin-block: var(--space-xl);
@@ -318,19 +288,16 @@
     will-change: transform, filter;
     transition: filter var(--transition-fast);
 
-    /* Medium Zoom 图片过渡 */
     &.medium-zoom-image {
       transition:
         filter var(--transition-fast),
         transform var(--transition-fast) !important;
     }
 
-    /* 暗色主题滤镜（基础为明亮模式，暗色在下方 .dark 覆盖） */
     &:not(.noDarken) {
       filter: none;
     }
 
-    /* hover时临时移除滤镜 */
     &:hover:not(.medium-zoom-image--opened):not(.noDarken) {
       filter: none !important;
     }
@@ -365,7 +332,6 @@
   filter: brightness(0.75) contrast(1.1);
 }
 
-/* ===== 表格样式 ===== */
 .markdown {
   & table {
     width: 100%;
@@ -420,7 +386,6 @@
   }
 }
 
-/* ===== 拍立得风格图片 (自定义元素) ===== */
 image-div-polaroid {
   display: flex;
   justify-content: center;
@@ -462,14 +427,12 @@ image-figure-polaroid {
   box-shadow: var(--shadow-polaroid-dark);
 }
 
-/* ===== 分割线样式 ===== */
 .markdown hr {
   border: none;
   border-block-start: 1px solid var(--color-border-light);
   margin-block: var(--space-xl) auto;
 }
 
-/* ===== 锚点链接样式 ===== */
 .markdown a.header-anchor {
   float: inline-start;
   margin-inline-start: -1.5em;
@@ -487,7 +450,6 @@ image-figure-polaroid {
   }
 }
 
-/* ===== 脚注样式 ===== */
 .markdown .footnotes {
   margin-block-start: var(--space-3xl);
   font-size: 0.875em;
@@ -522,7 +484,6 @@ image-figure-polaroid {
   }
 }
 
-/* ===== 详情/摘要样式 ===== */
 .markdown {
   & details {
     margin-block: 1.25em;
@@ -542,14 +503,11 @@ image-figure-polaroid {
   }
 }
 
-/* ===== 特殊组件样式 ===== */
-/* Medium Zoom */
 .medium-zoom-overlay,
 .medium-zoom-image--opened {
   z-index: 300;
 }
 
-/* Callouts */
 .callout {
   padding-inline-start: 16px;
   font-size: 15px;
@@ -560,7 +518,6 @@ image-figure-polaroid {
   }
 }
 
-/* per-type accent */
 .markdown .callout[data-callout='note'] {
   --accent: #64748b;
 }
@@ -591,7 +548,6 @@ image-figure-polaroid {
   padding-inline-end: 2px;
 }
 
-/* ExpressiveCode */
 .expressive-code {
   margin-block: 1em;
 
@@ -635,7 +591,6 @@ image-figure-polaroid {
   }
 }
 
-/* ===== 响应式设计 ===== */
 @media (width <= 768px) {
   image-figure-polaroid {
     margin-inline: 10%;
@@ -682,7 +637,6 @@ image-figure-polaroid {
   }
 }
 
-/* ===== 容器查询 (现代CSS) ===== */
 @container (width <= 600px) {
   .markdown {
     & h1 {
@@ -697,7 +651,6 @@ image-figure-polaroid {
   }
 }
 
-/* ===== 主题切换支持 ===== */
 .img-light {
   display: block;
 }
@@ -714,7 +667,6 @@ image-figure-polaroid {
   display: block;
 }
 
-/* ===== KaTeX 数学公式适配 ===== */
 .markdown .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
@@ -733,7 +685,6 @@ image-figure-polaroid {
   }
 }
 
-/* ===== 外部链接样式 ===== */
 .new-tab-icon {
   margin-inline-start: 0.1rem;
   margin-block-end: 0.3rem;
@@ -744,7 +695,6 @@ image-figure-polaroid {
   cursor: var(--external-link-cursor);
 }
 
-/* ===== 徽章样式 ===== */
 .rds-badge {
   display: inline-block;
   padding: 0.125rem 0.375rem;
@@ -769,7 +719,6 @@ image-figure-polaroid {
   background-color: #fecaca;
 }
 
-/* ===== 链接图标样式 ===== */
 :is([data-link='github-acct'], [data-link='github-repo'], [data-link='custom-url'], [data-link='npm-pkg']) > img {
   display: inline-block;
   inline-size: 1em;
@@ -780,7 +729,6 @@ image-figure-polaroid {
   margin-block-end: 0.1em;
 }
 
-/* ===== 视频样式 ===== */
 .rds-video {
   z-index: 150;
   position: relative;
@@ -790,7 +738,6 @@ image-figure-polaroid {
   transform: scale(1, 1) !important;
 }
 
-/* ===== 减少动画偏好设置 ===== */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -805,14 +752,12 @@ image-figure-polaroid {
   }
 }
 
-/* 文章正文里的链接自动换行 */
 .markdown a {
   overflow-wrap: anywhere;
   word-break: break-word;
   white-space: normal;
 }
 
-/* 如果链接出现在代码块或内联代码里 */
 .markdown pre,
 .markdown code {
   white-space: pre-wrap;
