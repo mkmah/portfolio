@@ -168,14 +168,18 @@ const onBlog = Astro.url.pathname !== '/'
   }
   @media (max-width: 480px) {
     .dock .mark {
-      display: none;
+      width: clamp(24px, 7vw, 30px);
+    }
+    .mark svg {
+      width: 21px;
+      height: 21px;
     }
     a {
-      padding: 9px clamp(5px, 1.9vw, 8px);
-      font-size: clamp(12.5px, 3.5vw, 14px);
+      padding: 9px clamp(4px, 1.35vw, 8px);
+      font-size: clamp(11.5px, 3.5vw, 14px);
     }
     button {
-      width: 38px;
+      width: clamp(34px, 9.6vw, 38px);
       margin-left: 3px;
     }
   }

@@ -152,7 +152,7 @@ export function mountDock(dock: HTMLElement) {
     gl.clear(gl.COLOR_BUFFER_BIT)
     if (shown.value > 0.01) {
       gl.uniform2f(at.centre, x.value + BLEED, dock.offsetHeight / 2 + BLEED - 4)
-      gl.uniform2f(at.size, width.value - (dock.offsetWidth < 420 ? 20 : 12), dock.offsetHeight - 21)
+      gl.uniform2f(at.size, width.value - (dock.offsetWidth < 420 ? 15 : 12), dock.offsetHeight - 21)
       gl.uniform1f(at.lean, Math.max(-1.2, Math.min(1.2, -x.speed / 700)))
       gl.uniform1f(at.shown, Math.max(0, Math.min(1.1, shown.value)))
       gl.uniform1f(at.time, now / 1000)

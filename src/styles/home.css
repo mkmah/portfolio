@@ -497,7 +497,7 @@ html:not([data-coat]) .home #cut {
       margin-top: 10px;
     }
     [data-stage='contact'] footer {
-      right: 20px;
+      inset-inline: 20px;
       bottom: 92px;
     }
   }
@@ -542,7 +542,8 @@ html:not([data-coat]) .home #cut {
       bottom: auto;
     }
     [data-stage='contact'] footer {
-      bottom: 74px;
+      inset-inline: 20px;
+      bottom: 80px;
     }
     /* No room for names between the layers and the words. */
     [data-stage='layers'] .labels {
