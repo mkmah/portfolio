@@ -34,16 +34,6 @@
   --color-scrollbar-bg: hsl(var(--scrollbar-bg));
 }
 
-/* ===== 字体配置 ===== */
-@layer base {
-  /* 等宽字体 */
-  @font-face {
-    font-family: 'GeistMono';
-    src: url('/fonts/GeistMono.woff2') format('woff2');
-    font-display: swap;
-  }
-}
-
 /* ===== 颜色变量 ===== */
 @layer base {
   :root {

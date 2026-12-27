@@ -1,4 +1,1 @@
-<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" fill="#2D3748"/>
-  <text x="50%" y="50%" text-anchor="middle" font-family="Arial" fill="#F7FAFC" font-size="409.6" dy="0.35em">❃</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -11 120.5 120.5"><rect x="-9" y="-11" width="120.5" height="120.5" rx="28.919999999999998" fill="#ff5a36"/><path fill="#fff8ee" d="M5.5 84V52A18 18 0 0 1 35 38.15A18 18 0 0 1 51.5 34.71V14H64.5V50L76 37H94L80 52.2L97 84H80L68.5 64.7L64.5 69V84H51.5V52A5 5 0 0 0 41.5 52V84H28.5V52A5 5 0 0 0 18.5 52V84Z"/></svg>

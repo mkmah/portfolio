@@ -94,22 +94,50 @@ export const AGENT_STOPS = [
 
 export const PIPELINE = { sensors: 10_000, readingsPerSecond: 10_000 }
 
-/** `key` is what the fur keycap says. */
+/** `key` is what the fur keycap says. In `line`, every second part is one of the items and gets its logo. */
 export const SKILLS = [
   {
     key: 'AI',
     name: 'AI',
-    items: ['AI agents', 'RAG', 'LangChain', 'PydanticAI', 'LangGraph', 'TanStack AI', 'Amazon Bedrock', 'Claude', 'OpenAI'],
+    line: ['Agents with ', 'LangGraph', ' and ', 'PydanticAI', '.'],
+    items: ['AI agents', 'RAG', 'LangChain', 'PydanticAI', 'LangGraph', 'TanStack AI', 'Amazon Bedrock', 'Anthropic', 'OpenAI'],
   },
-  { key: 'CF', name: 'Cloudflare', items: ['Workers', 'AI Search', 'Vectorize', 'Workflows', 'D1', 'KV', 'R2'] },
-  { key: 'API', name: 'Backend and cloud', items: ['FastAPI', 'Django', 'GraphQL', 'gRPC', 'AWS ECS', 'Docker', 'Kubernetes', 'Helm'] },
-  { key: 'UI', name: 'Frontend', items: ['React', 'Next.js', 'TanStack Start', 'Tailwind CSS', 'shadcn/ui'] },
+  {
+    key: 'CF',
+    name: 'Cloudflare',
+    line: ['Running on Cloudflare ', 'Workers', ' and ', 'Workflows', '.'],
+    items: ['Workers', 'AI Search', 'Vectorize', 'Workflows', 'D1', 'KV', 'R2'],
+  },
+  {
+    key: 'API',
+    name: 'Backend and cloud',
+    line: ['Services in ', 'FastAPI', ', shipped with ', 'Docker', '.'],
+    items: ['FastAPI', 'Django', 'GraphQL', 'gRPC', 'AWS ECS', 'Docker', 'Kubernetes', 'Helm'],
+  },
+  {
+    key: 'UI',
+    name: 'Frontend',
+    line: ['Screens in ', 'React', ' and ', 'Next.js', '.'],
+    items: ['React', 'Next.js', 'TanStack Start', 'Tailwind CSS', 'shadcn/ui'],
+  },
   {
     key: 'DB',
     name: 'Data',
+    line: ['Data in ', 'PostgreSQL', ' and ', 'Snowflake', '.'],
     items: ['PostgreSQL', 'TimescaleDB', 'Supabase', 'Kafka', 'Spark', 'Snowflake', 'CubeJS', 'Redis', 'MongoDB', 'Drizzle ORM'],
   },
-  { key: '{ }', name: 'Languages', items: ['Python', 'TypeScript', 'JavaScript', 'Go'] },
+  {
+    key: '{ }',
+    name: 'Languages',
+    line: ['All of it in ', 'Python', ' and ', 'TypeScript', '.'],
+    items: ['Python', 'TypeScript', 'JavaScript', 'Go'],
+  },
+  {
+    key: 'TOOLS',
+    name: 'Tools',
+    line: ['Built in ', 'T3 Code', ' with ', 'Claude Code', '.'],
+    items: ['T3 Code', 'Claude Code', 'Codex', 'Antigravity', 'Grok Build', 'OpenCode', 'Cursor', 'Raycast'],
+  },
 ] as const
 
 export type ShowcaseStage = 'otto' | 'lumen' | 'cardwatch'
@@ -206,7 +234,8 @@ export const CV_LINES: { from: string; text: string }[] = [
     from: 'Quartic.ai, Frontend Developer',
     text: 'Built web applications in React and Redux, and improved First Contentful Paint by 40%.',
   },
-  ...SKILLS.map((group) => ({ from: `Skills, ${group.name}`, text: group.items.join(', ') })),
+  // The tools are not on the CV.
+  ...SKILLS.filter((group) => group.key !== 'TOOLS').map((group) => ({ from: `Skills, ${group.name}`, text: group.items.join(', ') })),
   { from: 'Education', text: 'Master of Computer Applications, 2015 to 2018, Odisha University of Technology and Research, Bhubaneswar.' },
 ]
 

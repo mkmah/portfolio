@@ -153,13 +153,29 @@ function pipeline({ width, height }: Size): Form[] {
   ]
 }
 
-// ---- Skills. One keycap per group.
+// ---- Skills. One keycap per group, and a space bar for the last.
 
-function skills({ width, height }: Size): Form[] {
+/** Each key's middle and size, measured from the middle of the stage. The page uses it to know which key is pointed at. */
+export function keyLayout(width: number, height: number) {
   const columns = 3
-  const rows = SKILLS.length / columns
+  const barRow = 0.68
+  const rows = (SKILLS.length - 1) / columns + barRow
   const cell = min(width / columns, height / rows)
   const cap = cell * 0.84
+  const keys = SKILLS.map((_, i) => {
+    const isBar = i === SKILLS.length - 1
+    return {
+      x: isBar ? 0 : ((i % columns) - (columns - 1) / 2) * cell,
+      y: isBar ? ((barRow - rows) / 2 - 0.02) * cell : ((rows - 1) / 2 - Math.floor(i / columns)) * cell,
+      width: isBar ? cell * (columns - 1) + cap : cap,
+      height: isBar ? cap * 0.55 : cap,
+    }
+  })
+  return { cap, keys }
+}
+
+function skills({ width, height }: Size): Form[] {
+  const { cap, keys } = keyLayout(width, height)
   const looks = [
     [TONE.otto, TONE.cream],
     [TONE.coral, TONE.cream],
@@ -167,15 +183,21 @@ function skills({ width, height }: Size): Form[] {
     [TONE.lilac, TONE.ink],
     [TONE.pink, TONE.ink],
     [TONE.cream, TONE.ink],
+    [TONE.coral, TONE.cream],
   ]
   return SKILLS.flatMap(({ key }, i) => {
-    const x = ((i % columns) - (columns - 1) / 2) * cell
-    const y = ((rows - 1) / 2 - Math.floor(i / columns)) * cell
+    const isBar = i === SKILLS.length - 1
+    const { x, y, width: capWidth, height: capHeight } = keys[i]
     const [tone, letterTone] = looks[i]
     const group = GROUP.skill + i
     return [
-      slab(x, y, { width: cap, height: cap, corner: cap * 0.27, depth: cap * 0.2, rim: cap * 0.2 }, { tone, length: 0.6, group }),
-      letters({ text: key, x, y, width: cap * 0.62, height: cap * 0.4 }, 0.012, {
+      slab(
+        x,
+        y,
+        { width: capWidth, height: capHeight, corner: cap * 0.27, depth: cap * 0.2, rim: cap * 0.2 },
+        { tone, length: 0.6, group }
+      ),
+      letters({ text: key, x, y, width: capWidth * 0.62, height: capHeight * (isBar ? 0.5 : 0.4) }, 0.012, {
         z: cap * 0.23,
         tone: letterTone,
         length: 0.3,
@@ -188,7 +210,7 @@ function skills({ width, height }: Size): Form[] {
 
 // ---- Projects
 
-export const ottoSize = (width: number, height: number) => min(width, height) * 0.9
+export const ottoSize = (width: number, height: number) => min(width, height) * 0.68
 
 function otto({ width, height }: Size): Form[] {
   const side = ottoSize(width, height)
@@ -204,7 +226,7 @@ function otto({ width, height }: Size): Form[] {
 
 /** An agent chat, felted. */
 function lumen({ width, height }: Size): Form[] {
-  const w = min(width * 0.92, height * 0.98)
+  const w = min(width * 0.74, height * 0.78)
   const h = w * 0.98
   const block = (x: number, y: number, bw: number, bh: number, tone: number, part: number) =>
     slab(
@@ -234,7 +256,7 @@ function lumen({ width, height }: Size): Form[] {
 }
 
 function cardwatch({ width, height }: Size): Form[] {
-  const w = min(width * 0.96, height * 1.4)
+  const w = min(width * 0.78, height * 1.1)
   const h = w / 1.586
   const digits = Array.from({ length: 16 }, (_, i) =>
     ball(-w * 0.4 + i * w * 0.046 + Math.floor(i / 4) * w * 0.03, -h * 0.19, w * 0.016, {

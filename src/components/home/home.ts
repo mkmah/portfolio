@@ -1,10 +1,10 @@
 import { CAREER_END, CAREER_START, CV_LINES, ROLES } from '~/data/profile'
 import { Scene } from '~/fur/scene'
-import { careerLayout, COMPANY_ORDER, GROUP, POSE, ringPoint, ringRadius, type Stage } from '~/fur/shapes'
+import { careerLayout, COMPANY_ORDER, GROUP, keyLayout, POSE, ringPoint, ringRadius, type Stage } from '~/fur/shapes'
 import { hasWebGL, plainCoat, type Coat } from './plain'
 import { searchCv } from '~/lib/cvSearch'
 
-const FONTS = ['800 90px Outfit', '700 90px Outfit', '600 40px Outfit', '500 40px Outfit']
+const FONTS = ['800 90px Outfit', '700 90px Outfit', '600 40px Outfit', '500 40px Outfit', '600 40px Geist', '500 40px GeistMono']
 
 /** Which dock link each stage belongs to. */
 const SECTION: Record<Stage, string | null> = {
@@ -62,10 +62,11 @@ export async function mountHome() {
   career(scene, signal)
   onFrame.push(agent(signal))
   onFrame.push(pipeline(scene, still, signal))
-  skills(scene)
+  onFrame.push(skills(still, signal))
   onFrame.push(playProjects)
   more(scene)
   ask(scene, still, signal)
+  contact(signal)
   if (furry) document.documentElement.dataset.coat = 'ready'
 
   return () => {
@@ -214,14 +215,73 @@ function pipeline(scene: Coat, still: boolean, signal: AbortSignal) {
   }
 }
 
-function skills(scene: Coat) {
-  const rows = findAll('.skills .groups > li')
-  lightOnHover(rows, (index) => {
-    rows.forEach((_, i) => (scene.lights[GROUP.skill + i] = i === index ? 1.4 : 0))
-    if (index === null) scene.dimmed.delete('skills')
-    else scene.dimmed.add('skills')
-    scene.redraw()
+/** A line and its key light up together. Left alone, the keys take turns. */
+function skills(still: boolean, signal: AbortSignal) {
+  const stage = find('[data-stage="skills"]')
+  const lines = findAll('.skills .lines > li')
+  const all = find('#all-skills')
+  const more = find<HTMLButtonElement>('.skills .pill')
+  const moreLabel = more.textContent
+  const caps = lines.map(() => {
+    const cap = document.createElement('i')
+    cap.className = 'cap'
+    return cap
   })
+  stage.append(...caps)
+
+  let held: number | null = null
+  const hold = (index: number | null) => {
+    held = index
+    for (const parts of [lines, [...all.children]]) parts.forEach((part, i) => part.classList.toggle('on', i === index))
+  }
+  for (const parts of [lines, caps, [...all.children] as HTMLElement[]]) lightOnHover(parts, hold)
+
+  more.addEventListener(
+    'click',
+    () => {
+      const open = all.hidden
+      all.hidden = !open
+      lines[0].parentElement!.hidden = open
+      more.setAttribute('aria-expanded', String(open))
+      more.textContent = open ? 'Show less' : moreLabel
+    },
+    { signal }
+  )
+
+  const place = () => {
+    const { clientWidth: width, clientHeight: height } = stage
+    keyLayout(width, height).keys.forEach((key, i) => {
+      caps[i].style.cssText = `left:${width / 2 + key.x}px;top:${height / 2 - key.y}px;width:${key.width}px;height:${key.height}px`
+    })
+  }
+  place()
+  addEventListener('resize', place, { signal })
+
+  return (scene: Coat) => {
+    const current = held ?? (still ? -1 : Math.floor(scene.time * 0.4) % lines.length)
+    lines.forEach((_, i) => (scene.lights[GROUP.skill + i] = i === current ? 1.4 : 0))
+  }
+}
+
+/** Many people have no mail app set up, and then an email link does nothing. So a click also copies the address. */
+function contact(signal: AbortSignal) {
+  const mail = find<HTMLAnchorElement>('.contact .mail')
+  const copied = find('.contact .copied')
+  let timer = 0
+  mail.addEventListener(
+    'click',
+    async () => {
+      try {
+        await navigator.clipboard.writeText(mail.textContent!.trim())
+      } catch {
+        return
+      }
+      copied.textContent = 'Copied'
+      clearTimeout(timer)
+      timer = window.setTimeout(() => (copied.textContent = ''), 2400)
+    },
+    { signal }
+  )
 }
 
 /** Lumen's chat plays through a run: the tool call, the streamed lines, then the approval. */

@@ -1,4 +1,6 @@
 ---
+import Mark from '~/components/base/Mark.astro'
+
 /** The site's only navigation. A furry marker slides to the chapter you are in. */
 const LINKS = [
   { label: 'Work', href: '/#career', section: 'career' },
@@ -13,6 +15,7 @@ const onBlog = Astro.url.pathname !== '/'
 
 <nav class="dock" aria-label="Main">
   <canvas aria-hidden="true"></canvas>
+  <a class="mark" href="/#top" aria-label="Home" title="Home"><Mark /></a>
   {
     LINKS.map(({ label, href, section }) => (
       <a href={href} data-section={section} aria-current={onBlog && section === 'blog' ? 'page' : undefined}>
@@ -93,6 +96,21 @@ const onBlog = Astro.url.pathname !== '/'
   a[aria-current] {
     color: var(--page);
   }
+  .dock .mark {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    padding: 0;
+    color: var(--spark);
+  }
+  .mark svg {
+    width: 25px;
+    height: 25px;
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .mark:hover svg {
+    transform: translateY(-2px) rotate(-7deg);
+  }
   button {
     display: grid;
     place-items: center;
@@ -148,6 +166,9 @@ const onBlog = Astro.url.pathname !== '/'
     outline-offset: 1px;
   }
   @media (max-width: 480px) {
+    .dock .mark {
+      display: none;
+    }
     a {
       padding: 9px clamp(5px, 1.9vw, 8px);
       font-size: clamp(12.5px, 3.5vw, 14px);

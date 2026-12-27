@@ -21,6 +21,11 @@ export const SOCIAL_LINKS: SocialLink[] = [
     icon: 'icon-[ri--github-fill]',
   },
   {
+    name: 'TanStack Source',
+    url: 'https://source.tanstack.com/@mkmah',
+    icon: 'icon-[simple-icons--tanstack]',
+  },
+  {
     name: 'linkedin',
     url: 'https://linkedin.com/in/mkmah',
     icon: 'icon-[ri--linkedin-fill]',

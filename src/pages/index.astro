@@ -1,22 +1,24 @@
 ---
 import '~/styles/home.css'
 import { getImage } from 'astro:assets'
+import cutout from '~/assets/home/manoj-cutout.webp'
 import photo from '~/assets/home/manoj.webp'
 import Dock from '~/components/dock/Dock.astro'
 import Words from '~/components/home/Words.astro'
 import Head from '~/components/base/Head.astro'
 import { SITE, SOCIAL_LINKS } from '~/config'
-import { logoOf } from '~/data/logos'
+import { iconOf, logoOf, type Skill } from '~/data/logos'
 import { AGENT_STOPS, CAREER_END, COMPANIES, CV_QUESTIONS, MORE_PROJECTS, ROLES, SHOWCASE, SKILLS } from '~/data/profile'
 
 const badgePhoto = await getImage({ src: photo, format: 'webp', width: 460 })
 const email = SOCIAL_LINKS.find((link) => link.name === 'email')!.url
 const elsewhere = [
-  { name: 'GitHub', url: 'https://github.com/mkmah' },
-  { name: 'LinkedIn', url: 'https://linkedin.com/in/mkmah' },
-  { name: 'X', url: 'https://twitter.com/mkmahx' },
-  { name: 'Blog', url: '/posts' },
+  { name: 'GitHub', icon: 'simple:github', url: 'https://github.com/mkmah' },
+  { name: 'TanStack Source', icon: 'simple:tanstack', url: 'https://source.tanstack.com/@mkmah' },
+  { name: 'LinkedIn', icon: 'ph:linkedin-logo-fill', color: '#0a66c2', url: 'https://linkedin.com/in/mkmah' },
+  { name: 'X', icon: 'ph:x-logo-bold', url: 'https://twitter.com/mkmahx' },
 ]
+const skillCount = SKILLS.flatMap((group) => group.items).length
 const years = Array.from({ length: Math.floor(CAREER_END) - 2018 - 1 }, (_, i) => 2019 + i)
 ---
 
@@ -26,7 +28,7 @@ const years = Array.from({ length: Math.floor(CAREER_END) - 2018 - 1 }, (_, i) =
     <Head title={`${SITE.title}, Senior AI Engineer`} description={SITE.description} />
   </head>
   <body class="home">
-    <canvas id="coat" data-photo={badgePhoto.src} aria-hidden="true"></canvas>
+    <canvas id="coat" data-photo={cutout.src} aria-hidden="true"></canvas>
     <main>
       <section class="hero" id="top">
         <div class="stage" data-stage="hero"><img class="plain-photo" src={badgePhoto.src} alt="" width="460" height="460" /></div>
@@ -106,10 +108,17 @@ const years = Array.from({ length: Math.floor(CAREER_END) - 2018 - 1 }, (_, i) =
         <div class="stage" data-stage="skills"></div>
         <div>
           <h2><Words text="What I build with" /></h2>
-          <ul class="groups">
+          <ul class="lines">
+            {
+              SKILLS.map(({ line }, i) => (
+                <li style={`--i:${i}`}>{line.map((part, n) => (n % 2 ? <b set:html={logoOf(part as Skill) + part} /> : part))}</li>
+              ))
+            }
+          </ul>
+          <ul class="groups" id="all-skills" hidden>
             {
               SKILLS.map((group) => (
-                <li tabindex="0">
+                <li>
                   <h3>{group.name}</h3>
                   <ul>
                     {group.items.map((item) => (
@@ -123,6 +132,7 @@ const years = Array.from({ length: Math.floor(CAREER_END) - 2018 - 1 }, (_, i) =
               ))
             }
           </ul>
+          <button type="button" class="pill" aria-expanded="false" aria-controls="all-skills">See all {skillCount}</button>
         </div>
       </section>
 
@@ -195,13 +205,23 @@ const years = Array.from({ length: Math.floor(CAREER_END) - 2018 - 1 }, (_, i) =
         <div class="stage" data-stage="contact"></div>
         <h2 class="sr-only">Say hi</h2>
         <div class="reach">
-          <a class="mail" href={email}>{email.replace('mailto:', '')}</a>
+          <div class="write">
+            <a class="mail" href={email}>
+              {email.replace('mailto:', '')}
+            </a>
+            <span class="copied" role="status"></span>
+          </div>
           <nav aria-label="Elsewhere">
             {
               elsewhere.map((link) => (
-                <a class="pill" href={link.url}>
-                  {link.name}
-                </a>
+                <a
+                  class="pill"
+                  href={link.url}
+                  aria-label={link.name}
+                  title={link.name}
+                  style={link.color && `--brand:${link.color}`}
+                  set:html={iconOf(link.icon)}
+                />
               ))
             }
           </nav>

@@ -343,9 +343,22 @@ export class Scene {
     const middle = scrollY + this.height / 2
     let i = 0
     while (i < STAGES.length - 2 && middle > this.placements[i + 1].y) i++
+    const gone = this.scrollWhenGone(i)
+    if (gone !== null && !this.options.still) return i + smooth((middle - gone) / (this.placements[i + 1].y - gone), 0, 0.8)
     const between = clamp((middle - this.placements[i].y) / (this.placements[i + 1].y - this.placements[i].y), 0, 1)
     if (this.options.still) return i + Math.round(between)
     return i + smooth(between, ...(FLIGHT_WINDOW[STAGES[i]] ?? DEFAULT_WINDOW))
+  }
+
+  /**
+   * Some stages are so far apart that one leaves the screen before the next arrives, with only text between them.
+   * For those this is the scroll position where the first is out of sight, so the strands never cross the text.
+   */
+  private scrollWhenGone(i: number) {
+    const reach = (index: number) => (this.sizeOf(index).height * this.height) / 4 + 60
+    const gone = this.placements[i].y + this.height / 2 + reach(i)
+    const nextArrives = this.placements[i + 1].y - this.height / 2 - reach(i + 1)
+    return gone < nextArrives ? gone : null
   }
 
   private followScroll(dt: number) {
@@ -390,7 +403,9 @@ export class Scene {
     for (const index of new Set([this.from, this.to])) {
       const stage = STAGES[index]
       const pose = POSE[stage]
-      const centre = this.centreOf(index)
+      const gone = index === this.from && !this.journey ? this.scrollWhenGone(index) : null
+      // Out of sight, the old shape waits where the next one is, and turns into it there.
+      const centre = this.centreOf(gone !== null && scrollY + this.height / 2 > gone ? this.to : index)
       // On a long journey the two shapes are far apart. Keep them near, so the strands stay on screen.
       if (this.journey) centre.y = clamp(centre.y, -1.5, 1.5)
       if (stage === 'otto') centre.y += this.eyes.hop(this.time)
@@ -466,9 +481,9 @@ export class Scene {
       return
     }
     const tall = this.aspect < 0.8
-    const scale = tall ? 0.155 : 0.2
+    const scale = tall ? 0.14 : 0.2
     group.scale.setScalar(scale)
-    group.position.set(this.aspect * (tall ? 0.4 : 0.34), 1.12 + (scrollY / this.height) * 2, BADGE_HEIGHT)
+    group.position.set(this.aspect * (tall ? 0.4 : 0.34), (tall ? 1.09 : 1.18) + (scrollY / this.height) * 2, BADGE_HEIGHT)
     if (!this.options.still) this.badge.step(dt)
     const nearer = CAMERA_DISTANCE / (CAMERA_DISTANCE - BADGE_HEIGHT)
     const { x, y } = this.badge.position

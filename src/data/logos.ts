@@ -6,7 +6,7 @@ import type { IconifyJSON } from '@iconify/types'
 import brand from './brand.json'
 import type { SKILLS } from './profile'
 
-type Skill = (typeof SKILLS)[number]['items'][number]
+export type Skill = (typeof SKILLS)[number]['items'][number]
 
 const SETS: Record<string, IconifyJSON> = { logos: icons, simple, ph: phosphor, brand }
 
@@ -22,7 +22,7 @@ const LOGOS: Record<Skill, [icon: string, color?: string]> = {
   'LangGraph': ['simple:langgraph'],
   'TanStack AI': ['simple:tanstack'],
   'Amazon Bedrock': ['logos:aws-bedrock'],
-  'Claude': ['simple:claude', '#d97757'],
+  'Anthropic': ['simple:anthropic'],
   'OpenAI': ['simple:openai'],
   'Workers': ['brand:cloudflare-workers', '#f38020'],
   'AI Search': ['brand:cloudflare-ai-search', '#f38020'],
@@ -58,11 +58,20 @@ const LOGOS: Record<Skill, [icon: string, color?: string]> = {
   'TypeScript': ['logos:typescript-icon'],
   'JavaScript': ['logos:javascript'],
   'Go': ['logos:go'],
+  'T3 Code': ['brand:t3-code'],
+  'Claude Code': ['logos:claude-code'],
+  'Codex': ['brand:codex'],
+  'Antigravity': ['logos:antigravity'],
+  'Grok Build': ['brand:grok'],
+  'OpenCode': ['simple:opencode'],
+  'Cursor': ['simple:cursor'],
+  'Raycast': ['simple:raycast', '#ff6363'],
 }
 
-/** The logo as inline SVG, one line of text tall. */
-export function logoOf(skill: Skill) {
-  const [icon, color] = LOGOS[skill]
+export const logoOf = (skill: Skill) => iconOf(...LOGOS[skill])
+
+/** The icon as inline SVG, one line of text tall. */
+export function iconOf(icon: string, color?: string) {
   const [set, name] = icon.split(':')
   const data = getIconData(SETS[set], name)
   if (!data) throw new Error(`There is no logo called ${icon}`)
