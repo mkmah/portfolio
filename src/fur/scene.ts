@@ -537,8 +537,11 @@ function castShadow(plane: ReturnType<typeof shadowPlane>, forms: Form[], width:
   for (const form of forms) form.shadow?.(sharp.context)
   // Blur the finished picture once. A filter set while drawing blurs every single shape, and thousands of them kill the GPU.
   const { canvas, context } = sheet()
-  context.filter = `blur(${SHADOW_PIXELS * 0.055}px)`
-  context.drawImage(sharp.canvas, 0, 0)
+  // Safari ignores a canvas filter, so the blur comes from the shadow of a picture that itself falls outside the sheet.
+  context.shadowColor = '#000'
+  context.shadowBlur = SHADOW_PIXELS * 0.055 * 2
+  context.shadowOffsetX = canvas.width
+  context.drawImage(sharp.canvas, -canvas.width, 0)
   plane.material.map?.dispose()
   plane.material.map = new THREE.CanvasTexture(canvas)
   plane.material.needsUpdate = true
