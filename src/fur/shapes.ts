@@ -1,6 +1,6 @@
 import { PIPELINE, SKILLS } from '~/data/profile'
 import { TONE } from './coats'
-import { ball, letteredCoat, letters, mark, slab, tube, type Form } from './forms'
+import { ball, letteredCoat, letters, mark, slab, tube, type Form, type Look } from './forms'
 import { MARKS, type Mark } from './marks'
 import { CLOUD_START, FIELD_END } from './pipeline'
 import { RISE_FROM } from './shader'
@@ -18,7 +18,7 @@ export const STAGES = [
   'mind',
   'otto',
   'lumen',
-  'cardwatch',
+  'pocket',
   'skills',
   'contact',
 ] as const
@@ -215,7 +215,7 @@ export function labelPoints(stage: Stage, size: Size): Point[] {
 }
 
 const KEYS: { tone: number; logos: [mark: Mark, tone?: number][] }[] = [
-  { tone: TONE.otto, logos: [[MARKS.anthropic]] },
+  { tone: TONE.violet, logos: [[MARKS.anthropic]] },
   { tone: TONE.cream, logos: [[MARKS.cloudflare]] },
   { tone: TONE.blue, logos: [[MARKS.docker, TONE.cream]] },
   { tone: TONE.ink, logos: [[MARKS.react]] },
@@ -313,28 +313,17 @@ function lumen({ width, height }: Size): Form[] {
   ]
 }
 
-function cardwatch({ width, height }: Size): Form[] {
-  const w = min(width * 0.78, height * 1.1)
-  const h = w / 1.586
-  const digits = Array.from({ length: 16 }, (_, i) =>
-    ball(-w * 0.4 + i * w * 0.046 + Math.floor(i / 4) * w * 0.03, -h * 0.19, w * 0.016, {
-      z: 0.055,
-      tone: TONE.ink,
-      length: 0.28,
-      density: 1.8,
-    })
-  )
+function pocket({ width, height }: Size): Form[] {
+  const side = min(width * 1.24, height * 1.12)
+  const sheet = { x: 0, y: 0, width: side, height: side }
+  const part = (name: 'pocketCard' | 'pocketCoin' | 'pocket' | 'pocketStitches' | 'pocketFace', depth: number, look: Look) =>
+    mark(MARKS[name], sheet, side * depth, { ...look, z: side * (look.z ?? 0) })
   return [
-    slab(0, 0, { width: w, height: h, corner: w * 0.055, depth: 0.06 }, { tone: TONE.silk, length: 0.6 }),
-    slab(
-      -w * 0.34,
-      h * 0.08,
-      { width: w * 0.15, height: h * 0.2, corner: w * 0.025, depth: 0.03 },
-      { z: 0.05, tone: TONE.cream, length: 0.35, density: 1.5 }
-    ),
-    ...digits,
-    ball(w * 0.3, h * 0.28, w * 0.058, { z: 0.04, tone: TONE.coral, length: 0.4 }),
-    ball(w * 0.37, h * 0.28, w * 0.058, { z: 0.05, tone: TONE.cream, length: 0.4 }),
+    part('pocketCard', 0.03, { z: -0.08, length: 0.4, density: 1.3 }),
+    part('pocketCoin', 0.035, { z: -0.02, length: 0.32, density: 1.8 }),
+    part('pocket', 0.07, { z: 0.03, length: 0.5 }),
+    part('pocketStitches', 0.02, { z: 0.118, length: 0.3, density: 4 }),
+    part('pocketFace', 0.025, { z: 0.1, length: 0.26, density: 2.5 }),
   ]
 }
 
@@ -362,7 +351,7 @@ export const SHAPES: Record<Stage, (size: Size) => Form[]> = {
   mind,
   otto,
   lumen,
-  cardwatch,
+  pocket,
   skills,
   contact,
 }
@@ -377,7 +366,7 @@ export const SHOT: Record<Stage, [pitch: number, yaw: number, roll: number]> = {
   mind: [0, 0, 0],
   otto: [0, 0, 0],
   lumen: [-0.12, -0.34, 0],
-  cardwatch: [-0.3, 0.42, 0.08],
+  pocket: [-0.1, 0.3, 0],
   skills: [-0.24, 0.16, 0.02],
   contact: [0, 0, 0],
 }
@@ -390,7 +379,7 @@ export const PUSH: Partial<Record<Stage, number>> = {
   pipeline: -0.25,
   mind: 0.45,
   otto: 0.3,
-  cardwatch: 0.2,
+  pocket: 0.2,
   skills: 0.4,
 }
 

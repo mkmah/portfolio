@@ -91,14 +91,16 @@ const parts = (text: string) => text.split('*')
                     </button>
                   </p>
                 )}
-                {stage === 'cardwatch' && (
+                {link && (
                   <p class="links">
-                    <a class="pill" href={link!.href}>
-                      {link!.label}
+                    <a class="pill" href={link.href}>
+                      {link.label}
                     </a>
-                    <button type="button" class="pill" data-open="more">
-                      More projects
-                    </button>
+                    {stage === 'pocket' && (
+                      <button type="button" class="pill" data-open="more">
+                        More projects
+                      </button>
+                    )}
                   </p>
                 )}
                 {stage === 'contact' && (

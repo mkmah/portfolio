@@ -63,9 +63,10 @@ export const STORY: Chapter[] = [
   {
     stage: 'otto',
     section: 'projects',
-    kicker: 'My own time',
+    kicker: 'Open source, early and experimental',
     title: 'Otto. Your Mac, handled.',
-    text: 'You talk or type. Otto looks at the screen, then *clicks and types to get it done*.',
+    text: 'Talk or type. Otto works your apps and talks back. *Cut in any time, and it changes course.*',
+    link: { label: 'See the code', href: 'https://github.com/mkmah/otto' },
   },
   {
     stage: 'lumen',
@@ -75,11 +76,11 @@ export const STORY: Chapter[] = [
     text: 'Traces, tool calls and approvals for any shadcn app. *Built on ui-sdk from Vercel Labs.*',
   },
   {
-    stage: 'cardwatch',
+    stage: 'pocket',
     section: 'projects',
     kicker: 'Open source',
-    title: 'cardwatch. Every total, checked.',
-    text: 'Reads credit card statements from Gmail. *It all stays on your Mac.*',
+    title: 'Pocket. Every total, checked.',
+    text: 'Cards, UPI, bank transfers and orders, from Gmail to one dashboard. *Only its Discord messages leave your Mac.*',
     link: { label: 'See the code', href: 'https://github.com/mkmah/cardwatch' },
   },
   { stage: 'skills', section: 'skills', title: 'What I build with' },

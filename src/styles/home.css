@@ -335,6 +335,7 @@ html:not([data-coat]) .home #cut {
     display: none;
   }
   [data-stage='otto'] {
+    --page: var(--other-page);
     --ink: var(--other-ink);
     --quiet: var(--other-quiet);
     color: var(--ink);

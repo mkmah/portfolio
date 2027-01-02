@@ -2,7 +2,7 @@ import { packGroup, PART, STRIDE, type Coat, type Vec3 } from './strands'
 import { TONE } from './coats'
 import type { Mark } from './marks'
 
-interface Look {
+export interface Look {
   tone?: number
   length?: number
   width?: number

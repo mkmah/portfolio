@@ -2,7 +2,7 @@ import { FIELD_END, CLOUD_START } from './pipeline'
 
 export const RISE_FROM = 32
 export const GROUPS = 64
-export const TONES = 14
+export const TONES = 17
 export const STROKED_SLOT = 10
 export const FLOW_SLOT = 11
 export const TEXTURE_WIDTH = 512

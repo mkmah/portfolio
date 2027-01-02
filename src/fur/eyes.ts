@@ -27,7 +27,7 @@ export class Eyes {
     const sun = new THREE.DirectionalLight('#ffffff', 2.2)
     sun.position.set(-2, 4, 5)
     this.group.add(...this.open, ...this.smiling)
-    if (lit) this.group.add(sun, new THREE.HemisphereLight('#ffffff', '#9080ff', 1.6))
+    if (lit) this.group.add(sun, new THREE.HemisphereLight('#ffffff', '#ffd2bd', 1.6))
   }
 
   hop(time: number) {
